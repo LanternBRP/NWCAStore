@@ -275,6 +275,22 @@ const SORT_OPTIONS = [
 ];
 
 declare const ShopifyBuy: any;
+
+function getShopifyStore(sortBy: string) {
+  switch (sortBy) {
+    case "featured":
+      return "482564800869";
+    case "price-asc":
+      return "482564800869";
+    case "price-desc":
+      return "482597470565";
+    case "rating":
+      return "482564800869";
+    case "newest":
+      return "482564800869";
+  }
+}
+
 // ── Cart Drawer ───────────────────────────────────────────────────────────────
 
 function CartDrawer({
@@ -589,6 +605,12 @@ export default function Shop() {
   const cartCount = cart.reduce((s, i) => s + i.quantity, 0);
 
   useEffect(() => {
+    const shopifyStoreContainer = document.getElementById("shopify-store-container");
+
+    if (shopifyStoreContainer) {
+      shopifyStoreContainer.innerHTML = "";
+    }
+
     var scriptURL =
       "https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js";
     if (window.ShopifyBuy) {
@@ -600,9 +622,8 @@ export default function Shop() {
     } else {
       loadScript();
     }
-
     function loadScript() {
-      var script: HTMLScriptElement = document.createElement("script");
+      var script = document.createElement("script");
       script.async = true;
       script.src = scriptURL;
       (
@@ -612,15 +633,14 @@ export default function Shop() {
       script.onload = ShopifyBuyInit;
     }
     function ShopifyBuyInit() {
-      var client: any = ShopifyBuy.buildClient({
+      var client = ShopifyBuy.buildClient({
         domain: "sdmxr7-gg.myshopify.com",
         storefrontAccessToken: "5b3bf7300adf65553d3b4ff962c33764",
       });
-
       ShopifyBuy.UI.onReady(client).then(function (ui: any) {
         ui.createComponent("collection", {
-          id: "482564800869",
-          node: document.getElementById("shopify-store-container"),
+          id: getShopifyStore(sortBy),
+          node: shopifyStoreContainer,
           moneyFormat: "%24%7B%7Bamount%7D%7D",
           options: {
             product: {
@@ -801,7 +821,7 @@ export default function Shop() {
         });
       });
     }
-  }, []);
+  }, [sortBy]);
 
   const handleAddToCart = (product: Product, color: string, size: string) => {
     setCart(prev => {
