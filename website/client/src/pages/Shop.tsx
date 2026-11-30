@@ -19,10 +19,20 @@
  *     before hosted checkout. The retired Checkout API must not be used.
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
-import { ShoppingCart, X, Plus, Minus, ChevronRight, Filter, Star, Tag, Truck } from "lucide-react";
+import {
+  ShoppingCart,
+  X,
+  Plus,
+  Minus,
+  ChevronRight,
+  Filter,
+  Star,
+  Tag,
+  Truck,
+} from "lucide-react";
 import { toast } from "sonner";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -65,7 +75,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=600&q=80",
     colors: ["#17214B", "#C41E3A", "#1a1a1a"],
     sizes: ["S", "M", "L", "XL", "2XL"],
-    description: "Official NWCA embroidered polo. Moisture-wicking fabric keeps you comfortable on the sideline or in the office. Available in navy, red, and black.",
+    description:
+      "Official NWCA embroidered polo. Moisture-wicking fabric keeps you comfortable on the sideline or in the office. Available in navy, red, and black.",
     rating: 4.8,
     reviews: 124,
   },
@@ -80,7 +91,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=600&q=80",
     colors: ["#17214B", "#C41E3A"],
     sizes: ["32oz", "64oz"],
-    description: "Double-wall vacuum insulated stainless steel bottle with NWCA logo. Keeps drinks cold 24 hours, hot 12 hours.",
+    description:
+      "Double-wall vacuum insulated stainless steel bottle with NWCA logo. Keeps drinks cold 24 hours, hot 12 hours.",
     rating: 4.9,
     reviews: 87,
   },
@@ -95,7 +107,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=600&q=80",
     colors: ["#17214B", "#C41E3A"],
     sizes: ["One Size"],
-    description: "Structured snapback with embroidered NWCA shield logo. Adjustable fit for all head sizes.",
+    description:
+      "Structured snapback with embroidered NWCA shield logo. Adjustable fit for all head sizes.",
     rating: 4.7,
     reviews: 56,
   },
@@ -110,7 +123,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
     colors: ["#17214B", "#f5f5f5"],
     sizes: ["S", "M", "L", "XL", "2XL"],
-    description: "Premium quarter-zip pullover with NWCA wordmark on chest. Soft fleece interior, wind-resistant shell.",
+    description:
+      "Premium quarter-zip pullover with NWCA wordmark on chest. Soft fleece interior, wind-resistant shell.",
     rating: 4.6,
     reviews: 43,
   },
@@ -125,7 +139,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1544117519-31a4b719223d?w=600&q=80",
     colors: ["#17214B", "#C41E3A"],
     sizes: ["XS", "S", "M", "L", "XL"],
-    description: "Official NWCA competition singlet. Sublimated design, four-way stretch fabric, NWCA shield on chest.",
+    description:
+      "Official NWCA competition singlet. Sublimated design, four-way stretch fabric, NWCA shield on chest.",
     rating: 4.9,
     reviews: 211,
   },
@@ -140,7 +155,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&q=80",
     colors: ["#1a1a1a", "#17214B", "#C41E3A"],
     sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
-    description: "Heavyweight fleece hoodie with NWCA Coaches embroidery. Kangaroo pocket, drawstring hood.",
+    description:
+      "Heavyweight fleece hoodie with NWCA Coaches embroidery. Kangaroo pocket, drawstring hood.",
     rating: 4.7,
     reviews: 98,
   },
@@ -155,7 +171,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&q=80",
     colors: ["#1a1a1a", "#17214B"],
     sizes: ["One Size"],
-    description: "Large capacity duffel with separate shoe compartment. NWCA logo patch, adjustable shoulder strap.",
+    description:
+      "Large capacity duffel with separate shoe compartment. NWCA logo patch, adjustable shoulder strap.",
     rating: 4.5,
     reviews: 67,
   },
@@ -170,7 +187,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=600&q=80",
     colors: ["#1a1a1a", "#17214B", "#C41E3A"],
     sizes: ["S", "M", "L", "XL", "2XL"],
-    description: "Lightweight training shorts with NWCA side stripe. 4-way stretch, moisture-wicking, internal drawstring.",
+    description:
+      "Lightweight training shorts with NWCA side stripe. 4-way stretch, moisture-wicking, internal drawstring.",
     rating: 4.6,
     reviews: 79,
   },
@@ -185,7 +203,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1586769852044-692d6e3703f0?w=600&q=80",
     colors: ["#17214B", "#C41E3A"],
     sizes: ["One Size"],
-    description: "Woven NWCA lanyard with breakaway safety clasp and badge holder. Perfect for conventions and events.",
+    description:
+      "Woven NWCA lanyard with breakaway safety clasp and badge holder. Perfect for conventions and events.",
     rating: 4.4,
     reviews: 33,
   },
@@ -200,7 +219,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600&q=80",
     colors: ["#17214B", "#C41E3A", "#1a1a1a", "#f5f5f5"],
     sizes: ["XS", "S", "M", "L", "XL", "2XL"],
-    description: "Soft cotton-blend long sleeve with NWCA chest logo. Relaxed fit, ribbed cuffs.",
+    description:
+      "Soft cotton-blend long sleeve with NWCA chest logo. Relaxed fit, ribbed cuffs.",
     rating: 4.5,
     reviews: 52,
   },
@@ -215,7 +235,8 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=600&q=80",
     colors: ["#17214B", "#C41E3A", "#1a1a1a"],
     sizes: ["One Size"],
-    description: "Knit cuffed beanie with embroidered NWCA logo. Acrylic blend, one size fits most.",
+    description:
+      "Knit cuffed beanie with embroidered NWCA logo. Acrylic blend, one size fits most.",
     rating: 4.6,
     reviews: 41,
   },
@@ -230,13 +251,21 @@ const PRODUCTS: Product[] = [
     img: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=600&q=80",
     colors: ["#17214B", "#1a1a1a"],
     sizes: ["S", "M", "L", "XL", "2XL"],
-    description: "Adidas coaches polo with NWCA embroidery. Climalite moisture management, UV protection.",
+    description:
+      "Adidas coaches polo with NWCA embroidery. Climalite moisture management, UV protection.",
     rating: 4.7,
     reviews: 88,
   },
 ];
 
-const CATEGORIES = ["All", "Tops", "Performance", "Headwear", "Accessories", "Bags"];
+const CATEGORIES = [
+  "All",
+  "Tops",
+  "Performance",
+  "Headwear",
+  "Accessories",
+  "Bags",
+];
 const SORT_OPTIONS = [
   { label: "Featured", value: "featured" },
   { label: "Price: Low to High", value: "price-asc" },
@@ -245,15 +274,24 @@ const SORT_OPTIONS = [
   { label: "Newest", value: "newest" },
 ];
 
+declare const ShopifyBuy: any;
 // ── Cart Drawer ───────────────────────────────────────────────────────────────
 
-function CartDrawer({ items, onClose, onUpdateQty, onRemove }: {
+function CartDrawer({
+  items,
+  onClose,
+  onUpdateQty,
+  onRemove,
+}: {
   items: CartItem[];
   onClose: () => void;
   onUpdateQty: (id: number, color: string, size: string, delta: number) => void;
   onRemove: (id: number, color: string, size: string) => void;
 }) {
-  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const total = items.reduce(
+    (sum, item) => sum + item.product.price * item.quantity,
+    0
+  );
 
   // The unified checkout page documents and hosts the Shopify handoff. Once
   // variants are live, pass the cart's Shopify variant IDs and quantities to
@@ -272,12 +310,17 @@ function CartDrawer({ items, onClose, onUpdateQty, onRemove }: {
         <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
           <div className="flex items-center gap-3">
             <ShoppingCart className="w-5 h-5 text-[#F5C842]" />
-            <span className="font-condensed font-700 text-lg text-white tracking-wide uppercase">Your Cart</span>
+            <span className="font-condensed font-700 text-lg text-white tracking-wide uppercase">
+              Your Cart
+            </span>
             <span className="bg-[#C41E3A] text-white text-xs font-condensed font-700 px-2 py-0.5 rounded-full">
               {items.reduce((s, i) => s + i.quantity, 0)}
             </span>
           </div>
-          <button onClick={onClose} className="text-white/60 hover:text-white transition-colors">
+          <button
+            onClick={onClose}
+            className="text-white/60 hover:text-white transition-colors"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -287,37 +330,80 @@ function CartDrawer({ items, onClose, onUpdateQty, onRemove }: {
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-center">
               <ShoppingCart className="w-12 h-12 text-white/20 mb-3" />
-              <p className="font-body text-white/50 text-sm">Your cart is empty</p>
-              <button onClick={onClose} className="mt-4 font-condensed font-700 text-xs tracking-widest uppercase text-[#F5C842] hover:text-white transition-colors">
+              <p className="font-body text-white/50 text-sm">
+                Your cart is empty
+              </p>
+              <button
+                onClick={onClose}
+                className="mt-4 font-condensed font-700 text-xs tracking-widest uppercase text-[#F5C842] hover:text-white transition-colors"
+              >
                 Continue Shopping →
               </button>
             </div>
           ) : (
-            items.map((item) => (
-              <div key={`${item.product.id}-${item.selectedColor}-${item.selectedSize}`} className="flex gap-4 bg-white/5 p-4 rounded">
-                <img src={item.product.img} alt={item.product.name} className="w-16 h-16 object-cover rounded flex-shrink-0" />
+            items.map(item => (
+              <div
+                key={`${item.product.id}-${item.selectedColor}-${item.selectedSize}`}
+                className="flex gap-4 bg-white/5 p-4 rounded"
+              >
+                <img
+                  src={item.product.img}
+                  alt={item.product.name}
+                  className="w-16 h-16 object-cover rounded flex-shrink-0"
+                />
                 <div className="flex-1 min-w-0">
-                  <p className="font-condensed font-700 text-sm text-white leading-tight">{item.product.name}</p>
-                  <p className="font-body text-xs text-white/50 mt-0.5">{item.selectedSize} · {item.product.brand}</p>
+                  <p className="font-condensed font-700 text-sm text-white leading-tight">
+                    {item.product.name}
+                  </p>
+                  <p className="font-body text-xs text-white/50 mt-0.5">
+                    {item.selectedSize} · {item.product.brand}
+                  </p>
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => onUpdateQty(item.product.id, item.selectedColor, item.selectedSize, -1)}
+                        onClick={() =>
+                          onUpdateQty(
+                            item.product.id,
+                            item.selectedColor,
+                            item.selectedSize,
+                            -1
+                          )
+                        }
                         className="w-6 h-6 flex items-center justify-center bg-white/10 hover:bg-white/20 text-white rounded transition-colors"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
-                      <span className="font-condensed font-700 text-sm text-white w-4 text-center">{item.quantity}</span>
+                      <span className="font-condensed font-700 text-sm text-white w-4 text-center">
+                        {item.quantity}
+                      </span>
                       <button
-                        onClick={() => onUpdateQty(item.product.id, item.selectedColor, item.selectedSize, 1)}
+                        onClick={() =>
+                          onUpdateQty(
+                            item.product.id,
+                            item.selectedColor,
+                            item.selectedSize,
+                            1
+                          )
+                        }
                         className="w-6 h-6 flex items-center justify-center bg-white/10 hover:bg-white/20 text-white rounded transition-colors"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-condensed font-700 text-sm text-[#F5C842]">${(item.product.price * item.quantity).toFixed(2)}</span>
-                      <button onClick={() => onRemove(item.product.id, item.selectedColor, item.selectedSize)} className="text-white/30 hover:text-[#C41E3A] transition-colors">
+                      <span className="font-condensed font-700 text-sm text-[#F5C842]">
+                        ${(item.product.price * item.quantity).toFixed(2)}
+                      </span>
+                      <button
+                        onClick={() =>
+                          onRemove(
+                            item.product.id,
+                            item.selectedColor,
+                            item.selectedSize
+                          )
+                        }
+                        className="text-white/30 hover:text-[#C41E3A] transition-colors"
+                      >
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -336,8 +422,12 @@ function CartDrawer({ items, onClose, onUpdateQty, onRemove }: {
               Free shipping on orders over $75
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-condensed font-700 text-sm text-white/70 uppercase tracking-wide">Subtotal</span>
-              <span className="font-condensed font-700 text-xl text-white">${total.toFixed(2)}</span>
+              <span className="font-condensed font-700 text-sm text-white/70 uppercase tracking-wide">
+                Subtotal
+              </span>
+              <span className="font-condensed font-700 text-xl text-white">
+                ${total.toFixed(2)}
+              </span>
             </div>
             {/* Redirects to the Shopify handoff owned by the unified commerce flow. */}
             <button
@@ -346,7 +436,9 @@ function CartDrawer({ items, onClose, onUpdateQty, onRemove }: {
             >
               Proceed to Checkout →
             </button>
-            <p className="text-center text-xs text-white/30 font-body">Secure checkout powered by Shopify</p>
+            <p className="text-center text-xs text-white/30 font-body">
+              Secure checkout powered by Shopify
+            </p>
           </div>
         )}
       </div>
@@ -356,7 +448,11 @@ function CartDrawer({ items, onClose, onUpdateQty, onRemove }: {
 
 // ── Product Detail Modal ──────────────────────────────────────────────────────
 
-function ProductModal({ product, onClose, onAddToCart }: {
+function ProductModal({
+  product,
+  onClose,
+  onAddToCart,
+}: {
   product: Product;
   onClose: () => void;
   onAddToCart: (product: Product, color: string, size: string) => void;
@@ -366,11 +462,18 @@ function ProductModal({ product, onClose, onAddToCart }: {
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={onClose}
+      />
       <div className="relative bg-[#0A1628] w-full max-w-3xl rounded-sm shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
         {/* Image */}
         <div className="md:w-1/2 flex-shrink-0 relative">
-          <img src={product.img} alt={product.name} className="w-full h-64 md:h-full object-cover" />
+          <img
+            src={product.img}
+            alt={product.name}
+            className="w-full h-64 md:h-full object-cover"
+          />
           {product.badge && (
             <span className="absolute top-4 left-4 bg-[#F5C842] text-[#0A1628] font-condensed font-700 text-xs tracking-widest uppercase px-3 py-1">
               {product.badge}
@@ -379,31 +482,51 @@ function ProductModal({ product, onClose, onAddToCart }: {
         </div>
         {/* Details */}
         <div className="md:w-1/2 p-6 md:p-8 overflow-y-auto flex flex-col">
-          <button onClick={onClose} className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors">
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
+          >
             <X className="w-5 h-5" />
           </button>
-          <p className="font-condensed text-xs tracking-widest uppercase text-[#F5C842] mb-1">{product.brand}</p>
-          <h2 className="font-condensed font-900 text-2xl text-white mb-2 leading-tight">{product.name}</h2>
+          <p className="font-condensed text-xs tracking-widest uppercase text-[#F5C842] mb-1">
+            {product.brand}
+          </p>
+          <h2 className="font-condensed font-900 text-2xl text-white mb-2 leading-tight">
+            {product.name}
+          </h2>
           {/* Rating */}
           <div className="flex items-center gap-2 mb-4">
             <div className="flex">
-              {[1,2,3,4,5].map(s => (
-                <Star key={s} className={`w-3.5 h-3.5 ${s <= Math.round(product.rating) ? "text-[#F5C842] fill-[#F5C842]" : "text-white/20"}`} />
+              {[1, 2, 3, 4, 5].map(s => (
+                <Star
+                  key={s}
+                  className={`w-3.5 h-3.5 ${s <= Math.round(product.rating) ? "text-[#F5C842] fill-[#F5C842]" : "text-white/20"}`}
+                />
               ))}
             </div>
-            <span className="font-body text-xs text-white/50">{product.rating} ({product.reviews} reviews)</span>
+            <span className="font-body text-xs text-white/50">
+              {product.rating} ({product.reviews} reviews)
+            </span>
           </div>
           {/* Price */}
           <div className="flex items-baseline gap-3 mb-5">
-            <span className="font-condensed font-900 text-3xl text-white">${product.price.toFixed(2)}</span>
+            <span className="font-condensed font-900 text-3xl text-white">
+              ${product.price.toFixed(2)}
+            </span>
             {product.originalPrice && (
-              <span className="font-body text-sm text-white/40 line-through">${product.originalPrice.toFixed(2)}</span>
+              <span className="font-body text-sm text-white/40 line-through">
+                ${product.originalPrice.toFixed(2)}
+              </span>
             )}
           </div>
-          <p className="font-body text-sm text-white/70 leading-relaxed mb-6">{product.description}</p>
+          <p className="font-body text-sm text-white/70 leading-relaxed mb-6">
+            {product.description}
+          </p>
           {/* Color */}
           <div className="mb-5">
-            <p className="font-condensed font-700 text-xs tracking-widest uppercase text-white/60 mb-2">Color</p>
+            <p className="font-condensed font-700 text-xs tracking-widest uppercase text-white/60 mb-2">
+              Color
+            </p>
             <div className="flex gap-2">
               {product.colors.map(c => (
                 <button
@@ -418,7 +541,9 @@ function ProductModal({ product, onClose, onAddToCart }: {
           {/* Size */}
           {product.sizes[0] !== "One Size" && (
             <div className="mb-6">
-              <p className="font-condensed font-700 text-xs tracking-widest uppercase text-white/60 mb-2">Size</p>
+              <p className="font-condensed font-700 text-xs tracking-widest uppercase text-white/60 mb-2">
+                Size
+              </p>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map(s => (
                   <button
@@ -437,77 +562,14 @@ function ProductModal({ product, onClose, onAddToCart }: {
             </div>
           )}
           <button
-            onClick={() => { onAddToCart(product, selectedColor, selectedSize); onClose(); }}
+            onClick={() => {
+              onAddToCart(product, selectedColor, selectedSize);
+              onClose();
+            }}
             className="mt-auto w-full bg-[#C41E3A] hover:bg-[#a01830] text-white font-condensed font-700 text-sm tracking-widest uppercase py-4 transition-colors flex items-center justify-center gap-2"
           >
             <ShoppingCart className="w-4 h-4" /> Add to Cart
           </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── Product Card ──────────────────────────────────────────────────────────────
-
-function ProductCard({ product, onSelect, onAddToCart }: {
-  product: Product;
-  onSelect: (p: Product) => void;
-  onAddToCart: (product: Product, color: string, size: string) => void;
-}) {
-  return (
-    <div className="group bg-[#111827] overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
-      {/* Image */}
-      <div className="relative overflow-hidden aspect-[4/3]" onClick={() => onSelect(product)}>
-        <img
-          src={product.img}
-          alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-        />
-        {product.badge && (
-          <span className={`absolute top-3 left-3 font-condensed font-700 text-xs tracking-widest uppercase px-2.5 py-1 ${
-            product.badge === "SALE" ? "bg-[#C41E3A] text-white" :
-            product.badge === "BESTSELLER" ? "bg-[#F5C842] text-[#0A1628]" :
-            "bg-[#17214B] text-white border border-white/20"
-          }`}>
-            {product.badge}
-          </span>
-        )}
-        {/* Quick add overlay */}
-        <div className="absolute inset-0 bg-[#0A1628]/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-          <button
-            onClick={(e) => { e.stopPropagation(); onAddToCart(product, product.colors[0], product.sizes[0]); }}
-            className="bg-[#C41E3A] hover:bg-[#a01830] text-white font-condensed font-700 text-xs tracking-widest uppercase px-5 py-2.5 transition-colors"
-          >
-            Quick Add
-          </button>
-        </div>
-      </div>
-      {/* Info */}
-      <div className="p-4" onClick={() => onSelect(product)}>
-        <p className="font-condensed text-xs tracking-widest uppercase text-[#F5C842] mb-1">{product.brand}</p>
-        <h3 className="font-condensed font-700 text-base text-white leading-tight mb-2">{product.name}</h3>
-        {/* Rating */}
-        <div className="flex items-center gap-1.5 mb-3">
-          <div className="flex">
-            {[1,2,3,4,5].map(s => (
-              <Star key={s} className={`w-3 h-3 ${s <= Math.round(product.rating) ? "text-[#F5C842] fill-[#F5C842]" : "text-white/20"}`} />
-            ))}
-          </div>
-          <span className="font-body text-xs text-white/40">({product.reviews})</span>
-        </div>
-        {/* Colors */}
-        <div className="flex items-center gap-1.5 mb-3">
-          {product.colors.map(c => (
-            <span key={c} style={{ backgroundColor: c }} className="w-3.5 h-3.5 rounded-full border border-white/20" />
-          ))}
-        </div>
-        {/* Price */}
-        <div className="flex items-baseline gap-2">
-          <span className="font-condensed font-700 text-lg text-white">${product.price.toFixed(2)}</span>
-          {product.originalPrice && (
-            <span className="font-body text-xs text-white/40 line-through">${product.originalPrice.toFixed(2)}</span>
-          )}
         </div>
       </div>
     </div>
@@ -526,17 +588,242 @@ export default function Shop() {
 
   const cartCount = cart.reduce((s, i) => s + i.quantity, 0);
 
+  useEffect(() => {
+    var scriptURL =
+      "https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js";
+    if (window.ShopifyBuy) {
+      if (window.ShopifyBuy.UI) {
+        ShopifyBuyInit();
+      } else {
+        loadScript();
+      }
+    } else {
+      loadScript();
+    }
+
+    function loadScript() {
+      var script: HTMLScriptElement = document.createElement("script");
+      script.async = true;
+      script.src = scriptURL;
+      (
+        document.getElementsByTagName("head")[0] ||
+        document.getElementsByTagName("body")[0]
+      ).appendChild(script);
+      script.onload = ShopifyBuyInit;
+    }
+    function ShopifyBuyInit() {
+      var client: any = ShopifyBuy.buildClient({
+        domain: "sdmxr7-gg.myshopify.com",
+        storefrontAccessToken: "5b3bf7300adf65553d3b4ff962c33764",
+      });
+
+      ShopifyBuy.UI.onReady(client).then(function (ui: any) {
+        ui.createComponent("collection", {
+          id: "482564800869",
+          node: document.getElementById("shopify-store-container"),
+          moneyFormat: "%24%7B%7Bamount%7D%7D",
+          options: {
+            product: {
+              styles: {
+                product: {
+                  "@media (min-width: 601px)": {
+                    "max-width": "calc(25% - 20px)",
+                    "margin-left": "20px",
+                    "margin-bottom": "50px",
+                    width: "calc(25% - 20px)",
+                  },
+                  img: {
+                    height: "calc(100% - 15px)",
+                    position: "absolute",
+                    left: "0",
+                    right: "0",
+                    top: "0",
+                  },
+                  imgWrapper: {
+                    "padding-top": "calc(75% + 15px)",
+                    position: "relative",
+                    height: "0",
+                  },
+                },
+                title: {
+                  color: "#ffffff",
+                },
+                button: {
+                  "font-family": "Arial, sans-serif",
+                  "font-size": "13px",
+                  "padding-top": "14.5px",
+                  "padding-bottom": "14.5px",
+                  ":hover": {
+                    "background-color": "#b01b34",
+                  },
+                  "background-color": "#c41e3a",
+                  ":focus": {
+                    "background-color": "#b01b34",
+                  },
+                  "border-radius": "0px",
+                  "padding-left": "28px",
+                  "padding-right": "28px",
+                },
+                quantityInput: {
+                  "font-size": "13px",
+                  "padding-top": "14.5px",
+                  "padding-bottom": "14.5px",
+                },
+                price: {
+                  color: "#ffffff",
+                },
+                compareAt: {
+                  color: "#ffffff",
+                },
+                unitPrice: {
+                  color: "#ffffff",
+                },
+              },
+              text: {
+                button: "Add to cart",
+              },
+            },
+            productSet: {
+              styles: {
+                products: {
+                  "@media (min-width: 601px)": {
+                    "margin-left": "-20px",
+                  },
+                },
+              },
+            },
+            modalProduct: {
+              contents: {
+                img: false,
+                imgWithCarousel: true,
+                button: false,
+                buttonWithQuantity: true,
+              },
+              styles: {
+                product: {
+                  "@media (min-width: 601px)": {
+                    "max-width": "100%",
+                    "margin-left": "0px",
+                    "margin-bottom": "0px",
+                  },
+                },
+                button: {
+                  "font-family": "Arial, sans-serif",
+                  "font-size": "13px",
+                  "padding-top": "14.5px",
+                  "padding-bottom": "14.5px",
+                  ":hover": {
+                    "background-color": "#b01b34",
+                  },
+                  "background-color": "#c41e3a",
+                  ":focus": {
+                    "background-color": "#b01b34",
+                  },
+                  "border-radius": "0px",
+                  "padding-left": "28px",
+                  "padding-right": "28px",
+                },
+                quantityInput: {
+                  "font-size": "13px",
+                  "padding-top": "14.5px",
+                  "padding-bottom": "14.5px",
+                },
+                title: {
+                  "font-family": "Helvetica Neue, sans-serif",
+                  "font-weight": "bold",
+                  "font-size": "26px",
+                  color: "#4c4c4c",
+                },
+                price: {
+                  "font-family": "Helvetica Neue, sans-serif",
+                  "font-weight": "normal",
+                  "font-size": "18px",
+                  color: "#4c4c4c",
+                },
+                compareAt: {
+                  "font-family": "Helvetica Neue, sans-serif",
+                  "font-weight": "normal",
+                  "font-size": "15.299999999999999px",
+                  color: "#4c4c4c",
+                },
+                unitPrice: {
+                  "font-family": "Helvetica Neue, sans-serif",
+                  "font-weight": "normal",
+                  "font-size": "15.299999999999999px",
+                  color: "#4c4c4c",
+                },
+              },
+              text: {
+                button: "Add to cart",
+              },
+            },
+            option: {},
+            cart: {
+              styles: {
+                button: {
+                  "font-family": "Arial, sans-serif",
+                  "font-size": "13px",
+                  "padding-top": "14.5px",
+                  "padding-bottom": "14.5px",
+                  ":hover": {
+                    "background-color": "#b01b34",
+                  },
+                  "background-color": "#c41e3a",
+                  ":focus": {
+                    "background-color": "#b01b34",
+                  },
+                  "border-radius": "0px",
+                },
+              },
+              text: {
+                total: "Subtotal",
+                button: "Checkout",
+              },
+            },
+            toggle: {
+              styles: {
+                toggle: {
+                  "font-family": "Arial, sans-serif",
+                  "background-color": "#c41e3a",
+                  ":hover": {
+                    "background-color": "#b01b34",
+                  },
+                  ":focus": {
+                    "background-color": "#b01b34",
+                  },
+                },
+                count: {
+                  "font-size": "13px",
+                },
+              },
+            },
+          },
+        });
+      });
+    }
+  }, []);
+
   const handleAddToCart = (product: Product, color: string, size: string) => {
     setCart(prev => {
-      const existing = prev.find(i => i.product.id === product.id && i.selectedColor === color && i.selectedSize === size);
+      const existing = prev.find(
+        i =>
+          i.product.id === product.id &&
+          i.selectedColor === color &&
+          i.selectedSize === size
+      );
       if (existing) {
         return prev.map(i =>
-          i.product.id === product.id && i.selectedColor === color && i.selectedSize === size
+          i.product.id === product.id &&
+          i.selectedColor === color &&
+          i.selectedSize === size
             ? { ...i, quantity: i.quantity + 1 }
             : i
         );
       }
-      return [...prev, { product, quantity: 1, selectedColor: color, selectedSize: size }];
+      return [
+        ...prev,
+        { product, quantity: 1, selectedColor: color, selectedSize: size },
+      ];
     });
     toast.success(`${product.name} added to cart`, {
       description: `Size: ${size}`,
@@ -544,31 +831,61 @@ export default function Shop() {
     });
   };
 
-  const handleUpdateQty = (id: number, color: string, size: string, delta: number) => {
+  const handleUpdateQty = (
+    id: number,
+    color: string,
+    size: string,
+    delta: number
+  ) => {
     setCart(prev =>
       prev
-        .map(i => i.product.id === id && i.selectedColor === color && i.selectedSize === size
-          ? { ...i, quantity: i.quantity + delta }
-          : i
+        .map(i =>
+          i.product.id === id &&
+          i.selectedColor === color &&
+          i.selectedSize === size
+            ? { ...i, quantity: i.quantity + delta }
+            : i
         )
         .filter(i => i.quantity > 0)
     );
   };
 
   const handleRemove = (id: number, color: string, size: string) => {
-    setCart(prev => prev.filter(i => !(i.product.id === id && i.selectedColor === color && i.selectedSize === size)));
+    setCart(prev =>
+      prev.filter(
+        i =>
+          !(
+            i.product.id === id &&
+            i.selectedColor === color &&
+            i.selectedSize === size
+          )
+      )
+    );
   };
 
   const filtered = useMemo(() => {
-    let list = activeCategory === "All" ? PRODUCTS : PRODUCTS.filter(p => p.category === activeCategory);
+    let list =
+      activeCategory === "All"
+        ? PRODUCTS
+        : PRODUCTS.filter(p => p.category === activeCategory);
     switch (sortBy) {
-      case "price-asc": return [...list].sort((a, b) => a.price - b.price);
-      case "price-desc": return [...list].sort((a, b) => b.price - a.price);
-      case "rating": return [...list].sort((a, b) => b.rating - a.rating);
-      case "newest": return [...list].filter(p => p.badge === "NEW").concat(list.filter(p => p.badge !== "NEW"));
-      default: return list;
+      case "price-asc":
+        return [...list].sort((a, b) => a.price - b.price);
+      case "price-desc":
+        return [...list].sort((a, b) => b.price - a.price);
+      case "rating":
+        return [...list].sort((a, b) => b.rating - a.rating);
+      case "newest":
+        return [...list]
+          .filter(p => p.badge === "NEW")
+          .concat(list.filter(p => p.badge !== "NEW"));
+      default:
+        return list;
     }
   }, [activeCategory, sortBy]);
+
+  const shopComponent = document.createElement("div");
+  shopComponent.id = "shopify-shop-container";
 
   return (
     <div className="min-h-screen bg-[#0A1628]">
@@ -583,7 +900,8 @@ export default function Shop() {
               NWCA <span className="text-[#F5C842]">STORE</span>
             </h1>
             <p className="font-body text-white/60 text-sm mt-3 max-w-md">
-              Official NWCA licensed apparel and gear. Powered by our vendor partner — all orders fulfilled and shipped directly to you.
+              Official NWCA licensed apparel and gear. Powered by our vendor
+              partner — all orders fulfilled and shipped directly to you.
             </p>
           </div>
           {/* Cart button */}
@@ -602,14 +920,6 @@ export default function Shop() {
         </div>
       </div>
 
-      {/* Shopify API Notice Banner */}
-      <div className="bg-[#F5C842]/10 border-b border-[#F5C842]/20 px-4 py-2.5 text-center">
-        <p className="font-body text-xs text-[#F5C842]/80">
-          <Tag className="w-3 h-3 inline mr-1.5" />
-          <strong>Coming Soon:</strong> Live inventory and checkout will be enabled once our vendor's Shopify API is connected. Products shown are representative samples.
-        </p>
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 py-10">
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
@@ -621,7 +931,9 @@ export default function Shop() {
             >
               <Filter className="w-3.5 h-3.5" /> Filters
             </button>
-            <div className={`${showFilters ? "flex" : "hidden"} sm:flex flex-wrap gap-2`}>
+            <div
+              className={`${showFilters ? "flex" : "hidden"} sm:flex flex-wrap gap-2`}
+            >
               {CATEGORIES.map(cat => (
                 <button
                   key={cat}
@@ -639,44 +951,26 @@ export default function Shop() {
           </div>
           {/* Sort + count */}
           <div className="flex items-center gap-4">
-            <span className="font-body text-xs text-white/40">{filtered.length} products</span>
+            <span className="font-body text-xs text-white/40">
+              {filtered.length} products
+            </span>
             <select
               value={sortBy}
               onChange={e => setSortBy(e.target.value)}
               className="bg-[#111827] border border-white/20 text-white/70 font-body text-xs px-3 py-2 focus:outline-none focus:border-[#F5C842]"
             >
               {SORT_OPTIONS.map(o => (
-                <option key={o.value} value={o.value}>{o.label}</option>
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
               ))}
             </select>
           </div>
         </div>
 
         {/* Product Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {filtered.map(product => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onSelect={setSelectedProduct}
-              onAddToCart={handleAddToCart}
-            />
-          ))}
-        </div>
-
-        {/* Bottom CTA */}
-        <div className="mt-16 bg-[#111827] border border-white/10 p-8 md:p-12 text-center">
-          <p className="section-label mb-4">More Coming Soon</p>
-          <h2 className="font-display text-3xl md:text-4xl text-white mb-4">
-            FULL CATALOG <span className="text-[#F5C842]">LAUNCHING SOON</span>
-          </h2>
-          <p className="font-body text-white/60 text-sm max-w-lg mx-auto">
-            Once our vendor's Shopify storefront is connected, the complete NWCA licensed gear catalog — including custom team orders — will be available here with full checkout.
-          </p>
-          <div className="flex items-center justify-center gap-2 mt-6 text-white/40 text-xs font-body">
-            <Truck className="w-4 h-4" />
-            Free shipping on orders over $75 · Secure checkout · Easy returns
-          </div>
+        <div>
+          <div id="shopify-store-container"></div>
         </div>
       </div>
 
