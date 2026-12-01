@@ -63,201 +63,7 @@ interface CartItem {
 // ── Product Data ─────────────────────────────────────────────────────────────
 // TODO: Replace with Shopify Storefront API fetch when vendor credentials are available.
 
-const PRODUCTS: Product[] = [
-  {
-    id: 1,
-    name: "NWCA Performance Polo",
-    brand: "Nike",
-    category: "Tops",
-    price: 64.99,
-    originalPrice: null,
-    badge: "BESTSELLER",
-    img: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=600&q=80",
-    colors: ["#17214B", "#C41E3A", "#1a1a1a"],
-    sizes: ["S", "M", "L", "XL", "2XL"],
-    description:
-      "Official NWCA embroidered polo. Moisture-wicking fabric keeps you comfortable on the sideline or in the office. Available in navy, red, and black.",
-    rating: 4.8,
-    reviews: 124,
-  },
-  {
-    id: 2,
-    name: "NWCA Insulated Water Bottle",
-    brand: "NWCA Gear",
-    category: "Accessories",
-    price: 34.99,
-    originalPrice: 39.99,
-    badge: "NEW",
-    img: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=600&q=80",
-    colors: ["#17214B", "#C41E3A"],
-    sizes: ["32oz", "64oz"],
-    description:
-      "Double-wall vacuum insulated stainless steel bottle with NWCA logo. Keeps drinks cold 24 hours, hot 12 hours.",
-    rating: 4.9,
-    reviews: 87,
-  },
-  {
-    id: 3,
-    name: "NWCA Snapback Cap",
-    brand: "New Era",
-    category: "Headwear",
-    price: 34.99,
-    originalPrice: null,
-    badge: "NEW",
-    img: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=600&q=80",
-    colors: ["#17214B", "#C41E3A"],
-    sizes: ["One Size"],
-    description:
-      "Structured snapback with embroidered NWCA shield logo. Adjustable fit for all head sizes.",
-    rating: 4.7,
-    reviews: 56,
-  },
-  {
-    id: 4,
-    name: "NWCA Quarter-Zip",
-    brand: "Adidas",
-    category: "Tops",
-    price: 89.99,
-    originalPrice: null,
-    badge: null,
-    img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
-    colors: ["#17214B", "#f5f5f5"],
-    sizes: ["S", "M", "L", "XL", "2XL"],
-    description:
-      "Premium quarter-zip pullover with NWCA wordmark on chest. Soft fleece interior, wind-resistant shell.",
-    rating: 4.6,
-    reviews: 43,
-  },
-  {
-    id: 5,
-    name: "NWCA Wrestling Singlet",
-    brand: "Cliff Keen",
-    category: "Performance",
-    price: 74.99,
-    originalPrice: 89.99,
-    badge: "SALE",
-    img: "https://images.unsplash.com/photo-1544117519-31a4b719223d?w=600&q=80",
-    colors: ["#17214B", "#C41E3A"],
-    sizes: ["XS", "S", "M", "L", "XL"],
-    description:
-      "Official NWCA competition singlet. Sublimated design, four-way stretch fabric, NWCA shield on chest.",
-    rating: 4.9,
-    reviews: 211,
-  },
-  {
-    id: 6,
-    name: "NWCA Coaches Hoodie",
-    brand: "Nike",
-    category: "Tops",
-    price: 79.99,
-    originalPrice: null,
-    badge: null,
-    img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&q=80",
-    colors: ["#1a1a1a", "#17214B", "#C41E3A"],
-    sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
-    description:
-      "Heavyweight fleece hoodie with NWCA Coaches embroidery. Kangaroo pocket, drawstring hood.",
-    rating: 4.7,
-    reviews: 98,
-  },
-  {
-    id: 7,
-    name: "NWCA Gym Bag",
-    brand: "NWCA Gear",
-    category: "Bags",
-    price: 54.99,
-    originalPrice: 64.99,
-    badge: "SALE",
-    img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&q=80",
-    colors: ["#1a1a1a", "#17214B"],
-    sizes: ["One Size"],
-    description:
-      "Large capacity duffel with separate shoe compartment. NWCA logo patch, adjustable shoulder strap.",
-    rating: 4.5,
-    reviews: 67,
-  },
-  {
-    id: 8,
-    name: "NWCA Wrestling Shorts",
-    brand: "Adidas",
-    category: "Performance",
-    price: 44.99,
-    originalPrice: null,
-    badge: null,
-    img: "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=600&q=80",
-    colors: ["#1a1a1a", "#17214B", "#C41E3A"],
-    sizes: ["S", "M", "L", "XL", "2XL"],
-    description:
-      "Lightweight training shorts with NWCA side stripe. 4-way stretch, moisture-wicking, internal drawstring.",
-    rating: 4.6,
-    reviews: 79,
-  },
-  {
-    id: 9,
-    name: "NWCA Lanyard",
-    brand: "NWCA Gear",
-    category: "Accessories",
-    price: 9.99,
-    originalPrice: null,
-    badge: null,
-    img: "https://images.unsplash.com/photo-1586769852044-692d6e3703f0?w=600&q=80",
-    colors: ["#17214B", "#C41E3A"],
-    sizes: ["One Size"],
-    description:
-      "Woven NWCA lanyard with breakaway safety clasp and badge holder. Perfect for conventions and events.",
-    rating: 4.4,
-    reviews: 33,
-  },
-  {
-    id: 10,
-    name: "NWCA Long Sleeve Tee",
-    brand: "Nike",
-    category: "Tops",
-    price: 39.99,
-    originalPrice: null,
-    badge: null,
-    img: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600&q=80",
-    colors: ["#17214B", "#C41E3A", "#1a1a1a", "#f5f5f5"],
-    sizes: ["XS", "S", "M", "L", "XL", "2XL"],
-    description:
-      "Soft cotton-blend long sleeve with NWCA chest logo. Relaxed fit, ribbed cuffs.",
-    rating: 4.5,
-    reviews: 52,
-  },
-  {
-    id: 11,
-    name: "NWCA Beanie",
-    brand: "New Era",
-    category: "Headwear",
-    price: 24.99,
-    originalPrice: null,
-    badge: null,
-    img: "https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=600&q=80",
-    colors: ["#17214B", "#C41E3A", "#1a1a1a"],
-    sizes: ["One Size"],
-    description:
-      "Knit cuffed beanie with embroidered NWCA logo. Acrylic blend, one size fits most.",
-    rating: 4.6,
-    reviews: 41,
-  },
-  {
-    id: 12,
-    name: "NWCA Coaches Polo",
-    brand: "Adidas",
-    category: "Tops",
-    price: 69.99,
-    originalPrice: 79.99,
-    badge: "SALE",
-    img: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=600&q=80",
-    colors: ["#17214B", "#1a1a1a"],
-    sizes: ["S", "M", "L", "XL", "2XL"],
-    description:
-      "Adidas coaches polo with NWCA embroidery. Climalite moisture management, UV protection.",
-    rating: 4.7,
-    reviews: 88,
-  },
-];
-
+const PRODUCTS: Product[] = [];
 const CATEGORIES = [
   "All",
   "Tops",
@@ -270,24 +76,39 @@ const SORT_OPTIONS = [
   { label: "Featured", value: "featured" },
   { label: "Price: Low to High", value: "price-asc" },
   { label: "Price: High to Low", value: "price-desc" },
-  { label: "Best Rated", value: "rating" },
+  // { label: "Best Rated", value: "rating" },
   { label: "Newest", value: "newest" },
 ];
 
 declare const ShopifyBuy: any;
 
-function getShopifyStore(sortBy: string) {
-  switch (sortBy) {
-    case "featured":
-      return "482564800869";
-    case "price-asc":
-      return "482564800869";
-    case "price-desc":
-      return "482597470565";
-    case "rating":
-      return "482564800869";
-    case "newest":
-      return "482564800869";
+function getShopifyStore(category: string, sortBy: string) {
+
+
+  switch (category) {
+    case "Tops":
+      return "482613231973";
+    case "Performance":
+      return "482612117861";
+    case "Headwear":
+      return "482611888485";
+    case "Accessories":
+      return "482612019557";
+    case "Bags":
+      return "482612216165";
+    default:
+      switch (sortBy) {
+        case "featured":
+          return "482611724645";
+        case "price-asc":
+          return "482564800869";
+        case "price-desc":
+          return "482597470565";
+        // case "rating":
+        //   return "482564800869";
+        case "newest":
+          return "482611495269";
+      }
   }
 }
 
@@ -639,7 +460,7 @@ export default function Shop() {
       });
       ShopifyBuy.UI.onReady(client).then(function (ui: any) {
         ui.createComponent("collection", {
-          id: getShopifyStore(sortBy),
+          id: getShopifyStore(activeCategory, sortBy),
           node: shopifyStoreContainer,
           moneyFormat: "%24%7B%7Bamount%7D%7D",
           options: {
@@ -821,7 +642,7 @@ export default function Shop() {
         });
       });
     }
-  }, [sortBy]);
+  }, [sortBy, activeCategory]);
 
   const handleAddToCart = (product: Product, color: string, size: string) => {
     setCart(prev => {
