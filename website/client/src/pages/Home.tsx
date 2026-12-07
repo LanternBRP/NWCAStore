@@ -1525,7 +1525,23 @@ export default function Home() {
 
       {/* ── SHOP PORTAL ─────────────────────────────────────────────── */}
       <section id="shop" className="py-20 bg-[#1c2333]">
-        <div id="collection-component-1795818063169"></div>
+        <div className="container">
+          <div className="flex items-end justify-between mb-10">
+            <div>
+              <div className="section-label mb-2">Official Gear</div>
+              <h2 className="font-display text-5xl text-white">SHOP THE <span className="text-[#F5C842]">STORE</span></h2>
+              <p className="font-body text-[#c8cdd6] text-sm mt-2">Official NWCA Licensed Apparel</p>
+            </div>
+            <a
+              href="/shop"
+              onClick={(e) => { e.preventDefault(); navigate("/shop"); }}
+              className="hidden md:flex items-center gap-2 font-condensed font-700 text-sm tracking-widest uppercase text-white hover:text-[#F5C842] transition-colors"
+            >
+              Enter Store <ChevronRight className="w-4 h-4" />
+            </a>
+          </div>
+          <div id="collection-component-1795818063169"></div>
+        </div>
       </section>
 
       {/* ── PUBLICATIONS STORE ──────────────────────────────────────── */}
