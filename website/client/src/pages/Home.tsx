@@ -315,55 +315,53 @@ const EVENTS = [
 
 const SHOP_PRODUCTS: {
   id: number;
-  name: string;
+  main_category_id: number;
+  type: string;
+  type_name: string;
+  title: string;
   brand: string;
-  price: number;
-  originalPrice: number | null;
-  badge: string | null;
-  img: string;
-  colors: string[];
-}[] = [
-  {
-    id: 1,
-    name: "NWCA Performance Polo",
-    brand: "Nike",
-    price: 64.99,
-    originalPrice: null,
-    badge: "BESTSELLER",
-    img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80",
-    colors: ["#17214B", "#C41E3A", "#1a1a1a"],
-  },
-  {
-    id: 2,
-    name: "NWCA Insulated Water Bottle",
-    brand: "NWCA Gear",
-    price: 34.99,
-    originalPrice: null,
-    badge: "NEW",
-    img: "/manus-storage/water-bottle_bd52efb0.jpg",
-    colors: ["#17214B", "#C41E3A"],
-  },
-  {
-    id: 3,
-    name: "NWCA Snapback Cap",
-    brand: "New Era",
-    price: 34.99,
-    originalPrice: null,
-    badge: "NEW",
-    img: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=600&q=80",
-    colors: ["#17214B", "#C41E3A"],
-  },
-  {
-    id: 4,
-    name: "NWCA Quarter-Zip",
-    brand: "Adidas",
-    price: 89.99,
-    originalPrice: null,
-    badge: null,
-    img: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&q=80",
-    colors: ["#17214B", "#F8F6F1"],
-  },
-];
+  model: string;
+  image: string;
+  variant_count: number;
+  currency: string;
+  files: {
+    id: string;
+    type: string;
+    title: string;
+    additional_price: string;
+    options: {
+      id: string;
+      type: string;
+      title: string;
+      additional_price: number;
+    }[];
+  }[];
+  options: {
+    id: string;
+    title: string;
+    type: string;
+    values: {
+      flat: string;
+      "3d": string;
+      both: "Partial 3D Puff";
+    };
+    additional_price: string;
+    additional_price_breakdown: {
+      flat: string;
+      "3d": string;
+      both: string;
+    };
+  }[];
+  is_discontinued: boolean;
+  avg_fulfillment_time: number;
+  description: string;
+  techniques: {
+    key: string;
+    display_name: string;
+    is_default: boolean;
+  }[];
+  origin_country: string;
+}[] = [];
 
 const PUBLICATIONS = [
   {
@@ -602,6 +600,69 @@ const PARTNER_ORGS = [
     logo: "/manus-storage/nata_logo_final_blue_0_5c004c22.png",
   },
 ];
+
+interface Product {
+  id: number;
+}
+
+async function getAllPrintfulStoreProductIds(apiToken: any, storeId = null) {
+  const limit = 100; // Max items allowed per request
+  let offset = 0;
+  let allProductIds = [];
+  let total = 0;
+
+  const headers = {
+    'Authorization': `Bearer ${apiToken}`,
+    'Content-Type': 'application/json',
+  };
+
+  // Optional: Required only if using an account-level token across multiple stores
+  if (storeId) {
+    // @ts-expect-error - ignoring additional property to headers object
+    headers['X-PF-Store-Id'] = storeId;
+  }
+
+  do {
+    const url = `https://printful.com{offset}&limit=${limit}`;
+    const response = await fetch(url, { method: 'GET', headers });
+
+    if (!response.ok) {
+      throw new Error(`Printful API error: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    
+    // Extract the store sync product IDs from the current page
+    const pageIds = data.result.map((product: Product) => product.id);
+    allProductIds.push(...pageIds);
+
+    total = data.paging.total;
+    offset += limit;
+  } while (offset < total);
+
+  return allProductIds;
+}
+
+async function getPrintfulProduct(productId: any) {
+  try {
+    const response = await fetch(`/api/printful-product?id=${productId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log('Product Info:', data.result);
+    return data.result;
+  } catch (error) {
+    console.error('Failed to fetch Printful product:', error);
+  }
+}
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 export default function Home() {
@@ -1529,18 +1590,96 @@ export default function Home() {
           <div className="flex items-end justify-between mb-10">
             <div>
               <div className="section-label mb-2">Official Gear</div>
-              <h2 className="font-display text-5xl text-white">SHOP THE <span className="text-[#F5C842]">STORE</span></h2>
-              <p className="font-body text-[#c8cdd6] text-sm mt-2">Official NWCA Licensed Apparel</p>
+              <h2 className="font-display text-5xl text-white">
+                SHOP THE <span className="text-[#F5C842]">STORE</span>
+              </h2>
+              <p className="font-body text-[#c8cdd6] text-sm mt-2">
+                Official NWCA Licensed Apparel
+              </p>
             </div>
             <a
               href="/shop"
-              onClick={(e) => { e.preventDefault(); navigate("/shop"); }}
+              onClick={e => {
+                e.preventDefault();
+                navigate("/shop");
+              }}
               className="hidden md:flex items-center gap-2 font-condensed font-700 text-sm tracking-widest uppercase text-white hover:text-[#F5C842] transition-colors"
             >
               Enter Store <ChevronRight className="w-4 h-4" />
             </a>
           </div>
-          <div id="collection-component-1795818063169"></div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            {SHOP_PRODUCTS.map(product => (
+              <div
+                key={product.id}
+                className="product-card bg-[#222b3d] group overflow-hidden"
+              >
+                <div className="relative aspect-square overflow-hidden bg-[#1a2030]">
+                  <img
+                    src={product.img}
+                    alt={product.name}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {product.badge && (
+                    <span
+                      className={`absolute top-3 left-3 font-condensed font-800 text-[10px] tracking-widest uppercase px-2 py-0.5 ${product.badge === "SALE" ? "bg-[#C41E3A] text-white" : product.badge === "NEW" ? "bg-[#B8860B] text-[#0A0E1A]" : "bg-white text-[#0A0E1A]"}`}
+                    >
+                      {product.badge}
+                    </span>
+                  )}
+                  <div className="absolute inset-0 bg-[#1c2333]/0 group-hover:bg-[#1c2333]/40 transition-all flex items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
+                    <button
+                      onClick={() => handleAddToCart(product.name)}
+                      className="btn-primary text-xs py-2 px-4 translate-y-4 group-hover:translate-y-0 transition-transform"
+                    >
+                      Add to Cart
+                    </button>
+                  </div>
+                </div>
+                <div className="p-4">
+                  <div className="font-condensed font-600 text-[10px] tracking-widest uppercase text-[#c8cdd6] mb-1">
+                    {product.brand}
+                  </div>
+                  <h3 className="font-condensed font-700 text-sm text-white mb-2 leading-snug">
+                    {product.name}
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono-data font-600 text-base text-white">
+                      ${product.price.toFixed(2)}
+                    </span>
+                    {product.originalPrice && (
+                      <span className="font-mono-data text-xs text-[#c8cdd6] line-through">
+                        ${product.originalPrice.toFixed(2)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex gap-1 mt-2">
+                    {product.colors.map(c => (
+                      <div
+                        key={c}
+                        className="w-3 h-3 rounded-full border border-white/20"
+                        style={{ background: c }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <a
+              href="/shop"
+              onClick={e => {
+                e.preventDefault();
+                navigate("/shop");
+              }}
+              className="btn-primary inline-flex items-center gap-2"
+            >
+              View All Products <ChevronRight className="w-4 h-4" />
+            </a>
+          </div>
         </div>
       </section>
 
