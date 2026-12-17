@@ -97,7 +97,7 @@ function CartDrawer({
   onRemove: (id: number, color: string, size: string) => void;
 }) {
   const total = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+    (sum, item) => sum + parseFloat(item.product.retail_price) * item.quantity,
     0
   );
 
@@ -155,7 +155,7 @@ function CartDrawer({
                 className="flex gap-4 bg-white/5 p-4 rounded"
               >
                 <img
-                  src={item.product.img}
+                  src={item.product.thumbnail_url}
                   alt={item.product.name}
                   className="w-16 h-16 object-cover rounded flex-shrink-0"
                 />
@@ -164,7 +164,7 @@ function CartDrawer({
                     {item.product.name}
                   </p>
                   <p className="font-body text-xs text-white/50 mt-0.5">
-                    {item.selectedSize} · {item.product.brand}
+                    {item.product.size} · {item.product.brand}
                   </p>
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center gap-2">
@@ -200,7 +200,7 @@ function CartDrawer({
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="font-condensed font-700 text-sm text-[#F5C842]">
-                        ${(item.product.price * item.quantity).toFixed(2)}
+                        ${(parseFloat(item.product.retail_price) * item.quantity).toFixed(2)}
                       </span>
                       <button
                         onClick={() =>
@@ -265,8 +265,8 @@ function ProductModal({
   onClose: () => void;
   onAddToCart: (product: Product, color: string, size: string) => void;
 }) {
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
-  const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
+  // const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  // const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
@@ -278,7 +278,7 @@ function ProductModal({
         {/* Image */}
         <div className="md:w-1/2 flex-shrink-0 relative">
           <img
-            src={product.img}
+            src={product.thumbnail_url}
             alt={product.name}
             className="w-full h-64 md:h-full object-cover"
           />
@@ -303,7 +303,7 @@ function ProductModal({
             {product.name}
           </h2>
           {/* Rating */}
-          <div className="flex items-center gap-2 mb-4">
+          {product.rating && (<div className="flex items-center gap-2 mb-4">
             <div className="flex">
               {[1, 2, 3, 4, 5].map(s => (
                 <Star
@@ -315,23 +315,20 @@ function ProductModal({
             <span className="font-body text-xs text-white/50">
               {product.rating} ({product.reviews} reviews)
             </span>
-          </div>
+          </div>)}
           {/* Price */}
           <div className="flex items-baseline gap-3 mb-5">
             <span className="font-condensed font-900 text-3xl text-white">
-              ${product.price.toFixed(2)}
+              ${product.retail_price}
             </span>
-            {product.originalPrice && (
-              <span className="font-body text-sm text-white/40 line-through">
-                ${product.originalPrice.toFixed(2)}
-              </span>
-            )}
           </div>
           <p className="font-body text-sm text-white/70 leading-relaxed mb-6">
             {product.description}
           </p>
+
+          {/* Add color and size selection later if we continue with the Printful API implementation*/}
           {/* Color */}
-          <div className="mb-5">
+          {/* <div className="mb-5">
             <p className="font-condensed font-700 text-xs tracking-widest uppercase text-white/60 mb-2">
               Color
             </p>
@@ -345,9 +342,9 @@ function ProductModal({
                 />
               ))}
             </div>
-          </div>
+          </div> */}
           {/* Size */}
-          {product.sizes[0] !== "One Size" && (
+          {/* {product.sizes[0] !== "One Size" && (
             <div className="mb-6">
               <p className="font-condensed font-700 text-xs tracking-widest uppercase text-white/60 mb-2">
                 Size
@@ -368,10 +365,10 @@ function ProductModal({
                 ))}
               </div>
             </div>
-          )}
+          )} */}
           <button
             onClick={() => {
-              onAddToCart(product, selectedColor, selectedSize);
+              onAddToCart(product, product.color, product.size); // selectedColor, selectedSize);
               onClose();
             }}
             className="mt-auto w-full bg-[#C41E3A] hover:bg-[#a01830] text-white font-condensed font-700 text-sm tracking-widest uppercase py-4 transition-colors flex items-center justify-center gap-2"
@@ -425,7 +422,7 @@ function ProductCard({
           <button
             onClick={e => {
               e.stopPropagation();
-              onAddToCart(product, product.colors[0], product.sizes[0]);
+              onAddToCart(product, product.color, product.size);
             }}
             className="bg-[#C41E3A] hover:bg-[#a01830] text-white font-condensed font-700 text-xs tracking-widest uppercase px-5 py-2.5 transition-colors"
           >
@@ -718,16 +715,6 @@ export default function Shop() {
             )}
           </button>
         </div>
-      </div>
-
-      {/* Shopify API Notice Banner */}
-      <div className="bg-[#F5C842]/10 border-b border-[#F5C842]/20 px-4 py-2.5 text-center">
-        <p className="font-body text-xs text-[#F5C842]/80">
-          <Tag className="w-3 h-3 inline mr-1.5" />
-          <strong>Coming Soon:</strong> Live inventory and checkout will be
-          enabled once our vendor's Shopify API is connected. Products shown are
-          representative samples.
-        </p>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-10">
