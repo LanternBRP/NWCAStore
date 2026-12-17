@@ -604,7 +604,6 @@ export default function Home() {
   const [activeRankTab, setActiveRankTab] = useState("NCAA D1 Men");
   const [cartCount, setCartCount] = useState(0);
   const [pressIndex, setPressIndex] = useState(0);
-  const PRESS_VISIBLE = 3;
   const [heroSlide, setHeroSlide] = useState(0);
   const [shopProducts, setShopProducts] = useState<any[]>([]);
   const [, navigate] = useLocation();
@@ -620,7 +619,7 @@ export default function Home() {
           "Access-Control-Request-Headers": "*",
           "Access-Control-Request-Method": "*",
           Accept: "application/json",
-          "X-PF-Store-Id": "18498883",
+          "X-PF-Store-Id": "19255633",
         };
         const allProductIds = await getAllPrintfulStoreProductIds(headers);
         const shopProducts = [];
