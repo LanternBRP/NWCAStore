@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import { createServer } from "http";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -8,6 +9,15 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
+
+  app.use((req, res, next) => {
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header("Access-Control-Allow-Credentials", "true");
+    res.header("Access-Control-Allow-Methods", "GET,HEAD,OPTIONS,POST,PUT");
+    res.header("Access-Control-Allow-Headers", "Access-Control-Allow-Headers, Origin,Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers");
+    next();
+  });
+
   const server = createServer(app);
 
   // Serve static files from dist/public in production
@@ -20,6 +30,7 @@ async function startServer() {
 
   // Handle client-side routing - serve index.html for all routes
   app.get("*", (_req, res) => {
+    res.header("Access-Control-Allow-Origin", "*");
     res.sendFile(path.join(staticPath, "index.html"));
   });
 

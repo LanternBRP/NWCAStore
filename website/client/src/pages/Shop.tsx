@@ -19,7 +19,7 @@
  *     before hosted checkout. The retired Checkout API must not be used.
  */
 
-import { useState, useMemo, useEffect } from "react";
+import { useEffect, useState, useMemo } from "react";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import {
@@ -34,6 +34,9 @@ import {
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
+import axios from "axios";
+import loadingIcon from "../../../assets/manus-storage/loading.svg";
+import { truncate } from "fs";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -60,10 +63,6 @@ interface CartItem {
   selectedSize: string;
 }
 
-// ── Product Data ─────────────────────────────────────────────────────────────
-// TODO: Replace with Shopify Storefront API fetch when vendor credentials are available.
-
-const PRODUCTS: Product[] = [];
 const CATEGORIES = [
   "All",
   "Tops",
@@ -73,43 +72,15 @@ const CATEGORIES = [
   "Bags",
 ];
 const SORT_OPTIONS = [
-  { label: "Featured", value: "featured" },
+  { label: "Name", value: "name" },
   { label: "Price: Low to High", value: "price-asc" },
   { label: "Price: High to Low", value: "price-desc" },
   // { label: "Best Rated", value: "rating" },
   { label: "Newest", value: "newest" },
 ];
 
-declare const ShopifyBuy: any;
-
-function getShopifyStore(category: string, sortBy: string) {
-
-
-  switch (category) {
-    case "Tops":
-      return "482613231973";
-    case "Performance":
-      return "482612117861";
-    case "Headwear":
-      return "482611888485";
-    case "Accessories":
-      return "482612019557";
-    case "Bags":
-      return "482612216165";
-    default:
-      switch (sortBy) {
-        case "featured":
-          return "482611724645";
-        case "price-asc":
-          return "482564800869";
-        case "price-desc":
-          return "482597470565";
-        // case "rating":
-        //   return "482564800869";
-        case "newest":
-          return "482611495269";
-      }
-  }
+interface Product {
+  id: number;
 }
 
 // ── Cart Drawer ───────────────────────────────────────────────────────────────
@@ -126,7 +97,7 @@ function CartDrawer({
   onRemove: (id: number, color: string, size: string) => void;
 }) {
   const total = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+    (sum, item) => sum + parseFloat(item.product.retail_price) * item.quantity,
     0
   );
 
@@ -184,7 +155,7 @@ function CartDrawer({
                 className="flex gap-4 bg-white/5 p-4 rounded"
               >
                 <img
-                  src={item.product.img}
+                  src={item.product.thumbnail_url}
                   alt={item.product.name}
                   className="w-16 h-16 object-cover rounded flex-shrink-0"
                 />
@@ -193,7 +164,7 @@ function CartDrawer({
                     {item.product.name}
                   </p>
                   <p className="font-body text-xs text-white/50 mt-0.5">
-                    {item.selectedSize} · {item.product.brand}
+                    {item.product.size} · {item.product.brand}
                   </p>
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center gap-2">
@@ -229,7 +200,7 @@ function CartDrawer({
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="font-condensed font-700 text-sm text-[#F5C842]">
-                        ${(item.product.price * item.quantity).toFixed(2)}
+                        ${(parseFloat(item.product.retail_price) * item.quantity).toFixed(2)}
                       </span>
                       <button
                         onClick={() =>
@@ -294,8 +265,8 @@ function ProductModal({
   onClose: () => void;
   onAddToCart: (product: Product, color: string, size: string) => void;
 }) {
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
-  const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
+  // const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  // const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
@@ -307,7 +278,7 @@ function ProductModal({
         {/* Image */}
         <div className="md:w-1/2 flex-shrink-0 relative">
           <img
-            src={product.img}
+            src={product.thumbnail_url}
             alt={product.name}
             className="w-full h-64 md:h-full object-cover"
           />
@@ -332,7 +303,7 @@ function ProductModal({
             {product.name}
           </h2>
           {/* Rating */}
-          <div className="flex items-center gap-2 mb-4">
+          {product.rating && (<div className="flex items-center gap-2 mb-4">
             <div className="flex">
               {[1, 2, 3, 4, 5].map(s => (
                 <Star
@@ -344,23 +315,20 @@ function ProductModal({
             <span className="font-body text-xs text-white/50">
               {product.rating} ({product.reviews} reviews)
             </span>
-          </div>
+          </div>)}
           {/* Price */}
           <div className="flex items-baseline gap-3 mb-5">
             <span className="font-condensed font-900 text-3xl text-white">
-              ${product.price.toFixed(2)}
+              ${product.retail_price}
             </span>
-            {product.originalPrice && (
-              <span className="font-body text-sm text-white/40 line-through">
-                ${product.originalPrice.toFixed(2)}
-              </span>
-            )}
           </div>
           <p className="font-body text-sm text-white/70 leading-relaxed mb-6">
             {product.description}
           </p>
+
+          {/* Add color and size selection later if we continue with the Printful API implementation*/}
           {/* Color */}
-          <div className="mb-5">
+          {/* <div className="mb-5">
             <p className="font-condensed font-700 text-xs tracking-widest uppercase text-white/60 mb-2">
               Color
             </p>
@@ -374,9 +342,9 @@ function ProductModal({
                 />
               ))}
             </div>
-          </div>
+          </div> */}
           {/* Size */}
-          {product.sizes[0] !== "One Size" && (
+          {/* {product.sizes[0] !== "One Size" && (
             <div className="mb-6">
               <p className="font-condensed font-700 text-xs tracking-widest uppercase text-white/60 mb-2">
                 Size
@@ -397,10 +365,10 @@ function ProductModal({
                 ))}
               </div>
             </div>
-          )}
+          )} */}
           <button
             onClick={() => {
-              onAddToCart(product, selectedColor, selectedSize);
+              onAddToCart(product, product.color, product.size); // selectedColor, selectedSize);
               onClose();
             }}
             className="mt-auto w-full bg-[#C41E3A] hover:bg-[#a01830] text-white font-condensed font-700 text-sm tracking-widest uppercase py-4 transition-colors flex items-center justify-center gap-2"
@@ -413,236 +381,223 @@ function ProductModal({
   );
 }
 
+// ── Product Card ──────────────────────────────────────────────────────────────
+
+function ProductCard({
+  product,
+  onSelect,
+  onAddToCart,
+}: {
+  product: Product;
+  onSelect: (p: Product) => void;
+  onAddToCart: (product: Product, color: string, size: string) => void;
+}) {
+  return (
+    <div className="group bg-[#111827] overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+      {/* Image */}
+      <div
+        className="relative overflow-hidden aspect-[4/3]"
+        onClick={() => onSelect(product)}
+      >
+        <img
+          src={product.thumbnail_url}
+          alt={product.name}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+        {product.badge && (
+          <span
+            className={`absolute top-3 left-3 font-condensed font-700 text-xs tracking-widest uppercase px-2.5 py-1 ${
+              product.badge === "SALE"
+                ? "bg-[#C41E3A] text-white"
+                : product.badge === "BESTSELLER"
+                  ? "bg-[#F5C842] text-[#0A1628]"
+                  : "bg-[#17214B] text-white border border-white/20"
+            }`}
+          >
+            {product.badge}
+          </span>
+        )}
+        {/* Quick add overlay */}
+        <div className="absolute inset-0 bg-[#0A1628]/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <button
+            onClick={e => {
+              e.stopPropagation();
+              onAddToCart(product, product.color, product.size);
+            }}
+            className="bg-[#C41E3A] hover:bg-[#a01830] text-white font-condensed font-700 text-xs tracking-widest uppercase px-5 py-2.5 transition-colors"
+          >
+            Quick Add
+          </button>
+        </div>
+      </div>
+      {/* Info */}
+      <div className="p-4" onClick={() => onSelect(product)}>
+        <p className="font-condensed text-xs tracking-widest uppercase text-[#F5C842] mb-1">
+          {product.brand}
+        </p>
+        <h3 className="font-condensed font-700 text-base text-white leading-tight mb-2">
+          {product.name}
+        </h3>
+        {/* Rating */}
+        {product.rating && (
+          <div className="flex items-center gap-1.5 mb-3">
+            <div className="flex">
+              {[1, 2, 3, 4, 5].map(s => (
+                <Star
+                  key={s}
+                  className={`w-3 h-3 ${s <= Math.round(product.rating) ? "text-[#F5C842] fill-[#F5C842]" : "text-white/20"}`}
+                />
+              ))}
+            </div>
+            <span className="font-body text-xs text-white/40">
+              ({product.reviews})
+            </span>
+          </div>
+        )}
+        {/* Colors */}
+        <span
+          key={product.color}
+          style={{ backgroundColor: product.color }}
+          className="w-3.5 h-3.5 rounded-full border border-white/20"
+        />
+        {/* <div className="flex items-center gap-1.5 mb-3">
+          {product.colors.map(c => (
+            <span key={c} style={{ backgroundColor: c }} className="w-3.5 h-3.5 rounded-full border border-white/20" />
+          ))}
+        </div> */}
+        {/* Price */}
+        <div className="flex items-baseline gap-2">
+          <span className="font-condensed font-700 text-lg text-white">
+            ${product.retail_price}
+          </span>
+          {/* {product.originalPrice && (
+            <span className="font-body text-xs text-white/40 line-through">${product.originalPrice.toFixed(2)}</span>
+          )} */}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function getAllPrintfulStoreProductIds(headers: any) {
+  let allProductIds = [];
+
+  const response = await axios.get(`https://api.printful.com/store/products`, {
+    headers,
+  });
+
+  if (response.status !== 200) {
+    throw new Error(
+      `Printful API error: ${response.status} ${response.statusText}`
+    );
+  }
+
+  const data = await response.data;
+
+  // Extract the store sync product IDs from the current page
+  const pageIds = data.result.map((product: Product) => product.id);
+  allProductIds.push(...pageIds);
+
+  return pageIds;
+}
+
+async function getPrintfulProduct(headers: any, productId: any) {
+  try {
+    const response = await axios.get(
+      `https://api.printful.com/store/products/${productId}`,
+      { headers }
+    );
+
+    if (response.status !== 200) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    const data = {
+      ...response.data.result.sync_variants[0],
+      ...response.data.result.sync_product,
+    };
+    return data;
+  } catch (error) {
+    console.error("Failed to fetch Printful product:", error);
+  }
+}
+
+async function getAllProducts(storeId: string, category: string) {
+  const headers = {
+    Authorization: `Bearer wK25Ha3NkKPwuVc3I5TJ3AFUbIzjZ2LeZzOjCo11`,
+    "Content-Type": "application/json",
+    "Access-Control-Request-Headers": "*",
+    "Access-Control-Request-Method": "*",
+    Accept: "application/json",
+    "X-PF-Store-Id": storeId,
+  };
+  const allProductIds = await getAllPrintfulStoreProductIds(headers);
+  const products = [];
+
+  for (let i = 0; i < allProductIds.length; i++) {
+    const product = await getPrintfulProduct(headers, allProductIds[i]);
+    product.category = category;
+    product.created = product.files?.length > 0 ? product.files[0].created : 0;
+    products.push(product);
+  }
+
+  return products;
+}
+
 // ── Main Shop Page ────────────────────────────────────────────────────────────
 
 export default function Shop() {
   const [activeCategory, setActiveCategory] = useState("All");
-  const [sortBy, setSortBy] = useState("featured");
+  const [sortBy, setSortBy] = useState("name");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showFilters, setShowFilters] = useState(false);
+  const [allProducts, setAllProducts] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const cartCount = cart.reduce((s, i) => s + i.quantity, 0);
 
   useEffect(() => {
-    const shopifyStoreContainer = document.getElementById("shopify-store-container");
+    const getProductInfo = async () => {
+      try {
+        const topsProducts = await getAllProducts(
+          "19255633", 
+          CATEGORIES[1]
+        );
+        const performanceProducts = await getAllProducts(
+          "19255638",
+          CATEGORIES[2]
+        );
+        const headwearProducts = await getAllProducts(
+          "19255640",
+          CATEGORIES[3]
+        );
+        const accessoriesProducts= await getAllProducts(
+          "19255645",
+          CATEGORIES[4]
+        );
+        const bagsProducts = await getAllProducts(
+          "19255648", 
+          CATEGORIES[5]
+        );
 
-    if (shopifyStoreContainer) {
-      shopifyStoreContainer.innerHTML = "";
-    }
+        setIsLoading(false);
 
-    var scriptURL =
-      "https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js";
-    if (window.ShopifyBuy) {
-      if (window.ShopifyBuy.UI) {
-        ShopifyBuyInit();
-      } else {
-        loadScript();
+        setAllProducts([
+          ...topsProducts,
+          ...performanceProducts,
+          ...headwearProducts,
+          ...accessoriesProducts,
+          ...bagsProducts,
+        ]);
+      } catch (err) {
+        console.error(err);
       }
-    } else {
-      loadScript();
-    }
-    function loadScript() {
-      var script = document.createElement("script");
-      script.async = true;
-      script.src = scriptURL;
-      (
-        document.getElementsByTagName("head")[0] ||
-        document.getElementsByTagName("body")[0]
-      ).appendChild(script);
-      script.onload = ShopifyBuyInit;
-    }
-    function ShopifyBuyInit() {
-      var client = ShopifyBuy.buildClient({
-        domain: "sdmxr7-gg.myshopify.com",
-        storefrontAccessToken: "5b3bf7300adf65553d3b4ff962c33764",
-      });
-      ShopifyBuy.UI.onReady(client).then(function (ui: any) {
-        ui.createComponent("collection", {
-          id: getShopifyStore(activeCategory, sortBy),
-          node: shopifyStoreContainer,
-          moneyFormat: "%24%7B%7Bamount%7D%7D",
-          options: {
-            product: {
-              styles: {
-                product: {
-                  "@media (min-width: 601px)": {
-                    "max-width": "calc(25% - 20px)",
-                    "margin-left": "20px",
-                    "margin-bottom": "50px",
-                    width: "calc(25% - 20px)",
-                  },
-                  img: {
-                    height: "calc(100% - 15px)",
-                    position: "absolute",
-                    left: "0",
-                    right: "0",
-                    top: "0",
-                  },
-                  imgWrapper: {
-                    "padding-top": "calc(75% + 15px)",
-                    position: "relative",
-                    height: "0",
-                  },
-                },
-                title: {
-                  color: "#ffffff",
-                },
-                button: {
-                  "font-family": "Arial, sans-serif",
-                  "font-size": "13px",
-                  "padding-top": "14.5px",
-                  "padding-bottom": "14.5px",
-                  ":hover": {
-                    "background-color": "#b01b34",
-                  },
-                  "background-color": "#c41e3a",
-                  ":focus": {
-                    "background-color": "#b01b34",
-                  },
-                  "border-radius": "0px",
-                  "padding-left": "28px",
-                  "padding-right": "28px",
-                },
-                quantityInput: {
-                  "font-size": "13px",
-                  "padding-top": "14.5px",
-                  "padding-bottom": "14.5px",
-                },
-                price: {
-                  color: "#ffffff",
-                },
-                compareAt: {
-                  color: "#ffffff",
-                },
-                unitPrice: {
-                  color: "#ffffff",
-                },
-              },
-              text: {
-                button: "Add to cart",
-              },
-            },
-            productSet: {
-              styles: {
-                products: {
-                  "@media (min-width: 601px)": {
-                    "margin-left": "-20px",
-                  },
-                },
-              },
-            },
-            modalProduct: {
-              contents: {
-                img: false,
-                imgWithCarousel: true,
-                button: false,
-                buttonWithQuantity: true,
-              },
-              styles: {
-                product: {
-                  "@media (min-width: 601px)": {
-                    "max-width": "100%",
-                    "margin-left": "0px",
-                    "margin-bottom": "0px",
-                  },
-                },
-                button: {
-                  "font-family": "Arial, sans-serif",
-                  "font-size": "13px",
-                  "padding-top": "14.5px",
-                  "padding-bottom": "14.5px",
-                  ":hover": {
-                    "background-color": "#b01b34",
-                  },
-                  "background-color": "#c41e3a",
-                  ":focus": {
-                    "background-color": "#b01b34",
-                  },
-                  "border-radius": "0px",
-                  "padding-left": "28px",
-                  "padding-right": "28px",
-                },
-                quantityInput: {
-                  "font-size": "13px",
-                  "padding-top": "14.5px",
-                  "padding-bottom": "14.5px",
-                },
-                title: {
-                  "font-family": "Helvetica Neue, sans-serif",
-                  "font-weight": "bold",
-                  "font-size": "26px",
-                  color: "#4c4c4c",
-                },
-                price: {
-                  "font-family": "Helvetica Neue, sans-serif",
-                  "font-weight": "normal",
-                  "font-size": "18px",
-                  color: "#4c4c4c",
-                },
-                compareAt: {
-                  "font-family": "Helvetica Neue, sans-serif",
-                  "font-weight": "normal",
-                  "font-size": "15.299999999999999px",
-                  color: "#4c4c4c",
-                },
-                unitPrice: {
-                  "font-family": "Helvetica Neue, sans-serif",
-                  "font-weight": "normal",
-                  "font-size": "15.299999999999999px",
-                  color: "#4c4c4c",
-                },
-              },
-              text: {
-                button: "Add to cart",
-              },
-            },
-            option: {},
-            cart: {
-              styles: {
-                button: {
-                  "font-family": "Arial, sans-serif",
-                  "font-size": "13px",
-                  "padding-top": "14.5px",
-                  "padding-bottom": "14.5px",
-                  ":hover": {
-                    "background-color": "#b01b34",
-                  },
-                  "background-color": "#c41e3a",
-                  ":focus": {
-                    "background-color": "#b01b34",
-                  },
-                  "border-radius": "0px",
-                },
-              },
-              text: {
-                total: "Subtotal",
-                button: "Checkout",
-              },
-            },
-            toggle: {
-              styles: {
-                toggle: {
-                  "font-family": "Arial, sans-serif",
-                  "background-color": "#c41e3a",
-                  ":hover": {
-                    "background-color": "#b01b34",
-                  },
-                  ":focus": {
-                    "background-color": "#b01b34",
-                  },
-                },
-                count: {
-                  "font-size": "13px",
-                },
-              },
-            },
-          },
-        });
-      });
-    }
-  }, [sortBy, activeCategory]);
+    };
+
+    getProductInfo();
+  }, []);
 
   const handleAddToCart = (product: Product, color: string, size: string) => {
     setCart(prev => {
@@ -707,26 +662,27 @@ export default function Shop() {
   const filtered = useMemo(() => {
     let list =
       activeCategory === "All"
-        ? PRODUCTS
-        : PRODUCTS.filter(p => p.category === activeCategory);
+        ? allProducts
+        : allProducts.filter(p => p.category === activeCategory);
     switch (sortBy) {
+      case "name":
+        return [...list].sort((a, b) => a.name - b.name);
       case "price-asc":
-        return [...list].sort((a, b) => a.price - b.price);
+        return [...list].sort(
+          (a, b) => parseFloat(a.retail_price) - parseFloat(b.retail_price)
+        );
       case "price-desc":
-        return [...list].sort((a, b) => b.price - a.price);
-      case "rating":
-        return [...list].sort((a, b) => b.rating - a.rating);
+        return [...list].sort(
+          (a, b) => parseFloat(b.retail_price) - parseFloat(a.retail_price)
+        );
+      // case "rating":
+      //   return [...list].sort((a, b) => b.rating - a.rating);
       case "newest":
-        return [...list]
-          .filter(p => p.badge === "NEW")
-          .concat(list.filter(p => p.badge !== "NEW"));
+        return [...list].sort((a, b) => b.createdDate - a.createdDate);
       default:
         return list;
     }
-  }, [activeCategory, sortBy]);
-
-  const shopComponent = document.createElement("div");
-  shopComponent.id = "shopify-shop-container";
+  }, [activeCategory, sortBy, allProducts]);
 
   return (
     <div className="min-h-screen bg-[#0A1628]">
@@ -810,9 +766,43 @@ export default function Shop() {
         </div>
 
         {/* Product Grid */}
-        <div>
-          <div id="shopify-store-container"></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {filtered.map(product => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onSelect={setSelectedProduct}
+              onAddToCart={handleAddToCart}
+            />
+          ))}
         </div>
+
+        {/* Loading Message */}
+        {isLoading && (
+          <div className="mt-16 bg-[#111827] border border-white/10 p-8 md:p-12 text-center">
+            <h2 className="font-display text-3xl md:text-4xl text-white mb-4">
+              LOADING <span className="text-[#F5C842]">SHOP PRODUCTS</span>
+            </h2>
+            <img
+              style={{ justifySelf: "center" }}
+              width={64}
+              height={64}
+              src={loadingIcon}
+            ></img>
+          </div>
+        )}
+
+        {/* If no products exists */}
+        {!isLoading && filtered.length === 0 && (
+          <div className="mt-16 bg-[#111827] border border-white/10 p-8 md:p-12 text-center">
+            <h2 className="font-display text-3xl md:text-4xl text-white mb-4">
+              Search returned no results
+            </h2>
+            <p className="font-body text-white/60 text-sm max-w-lg mx-auto">
+              No products available.
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Product Detail Modal */}

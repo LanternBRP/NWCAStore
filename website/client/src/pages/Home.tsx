@@ -20,6 +20,7 @@ import {
   HOME_RANKING_TABS,
 } from "@/lib/rankingsData";
 import { toast } from "sonner";
+import axios from "axios";
 import {
   Menu,
   X,
@@ -313,58 +314,6 @@ const EVENTS = [
   },
 ];
 
-const SHOP_PRODUCTS: {
-  id: number;
-  name: string;
-  brand: string;
-  price: number;
-  originalPrice: number | null;
-  badge: string | null;
-  img: string;
-  colors: string[];
-}[] = [
-  {
-    id: 1,
-    name: "NWCA Performance Polo",
-    brand: "Nike",
-    price: 64.99,
-    originalPrice: null,
-    badge: "BESTSELLER",
-    img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80",
-    colors: ["#17214B", "#C41E3A", "#1a1a1a"],
-  },
-  {
-    id: 2,
-    name: "NWCA Insulated Water Bottle",
-    brand: "NWCA Gear",
-    price: 34.99,
-    originalPrice: null,
-    badge: "NEW",
-    img: "/manus-storage/water-bottle_bd52efb0.jpg",
-    colors: ["#17214B", "#C41E3A"],
-  },
-  {
-    id: 3,
-    name: "NWCA Snapback Cap",
-    brand: "New Era",
-    price: 34.99,
-    originalPrice: null,
-    badge: "NEW",
-    img: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=600&q=80",
-    colors: ["#17214B", "#C41E3A"],
-  },
-  {
-    id: 4,
-    name: "NWCA Quarter-Zip",
-    brand: "Adidas",
-    price: 89.99,
-    originalPrice: null,
-    badge: null,
-    img: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&q=80",
-    colors: ["#17214B", "#F8F6F1"],
-  },
-];
-
 const PUBLICATIONS = [
   {
     id: 1,
@@ -603,246 +552,90 @@ const PARTNER_ORGS = [
   },
 ];
 
+interface Product {
+  id: number;
+}
+
+async function getAllPrintfulStoreProductIds(headers: any) {
+  let allProductIds = [];
+
+  const response = await axios.get(`https://api.printful.com/store/products`, {
+    headers,
+  });
+
+  if (response.status !== 200) {
+    throw new Error(
+      `Printful API error: ${response.status} ${response.statusText}`
+    );
+  }
+
+  const data = await response.data;
+
+  // Extract the store sync product IDs from the current page
+  const pageIds = data.result.map((product: Product) => product.id);
+  allProductIds.push(...pageIds);
+
+  return pageIds;
+}
+
+async function getPrintfulProduct(headers: any, productId: any) {
+  try {
+    const response = await axios.get(
+      `https://api.printful.com/store/products/${productId}`,
+      { headers }
+    );
+
+    if (response.status !== 200) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    const data = {
+      ...response.data.result.sync_variants[0],
+      ...response.data.result.sync_product,
+    };
+    return data;
+  } catch (error) {
+    console.error("Failed to fetch Printful product:", error);
+  }
+}
+
 // ─── Component ─────────────────────────────────────────────────────────────────
 export default function Home() {
   const [activeRankTab, setActiveRankTab] = useState("NCAA D1 Men");
   const [cartCount, setCartCount] = useState(0);
   const [pressIndex, setPressIndex] = useState(0);
-  const PRESS_VISIBLE = 3;
   const [heroSlide, setHeroSlide] = useState(0);
+  const [shopProducts, setShopProducts] = useState<any[]>([]);
   const [, navigate] = useLocation();
   // heroSlides is now HERO_SLIDES (module-level constant — never recreated on render)
   const heroSlides = HERO_SLIDES;
   // Preload all hero images on mount
   useEffect(() => {
-    HERO_SLIDES.forEach(slide => {
-      const img = new window.Image();
-      img.src = slide.img;
-    });
-  }, []);
+    const getProductInfo = async () => {
+      try {
+        const headers = {
+          Authorization: `Bearer wK25Ha3NkKPwuVc3I5TJ3AFUbIzjZ2LeZzOjCo11`,
+          "Content-Type": "application/json",
+          "Access-Control-Request-Headers": "*",
+          "Access-Control-Request-Method": "*",
+          Accept: "application/json",
+          "X-PF-Store-Id": "19255633",
+        };
+        const allProductIds = await getAllPrintfulStoreProductIds(headers);
+        const shopProducts = [];
 
-  useEffect(() => {
-    var scriptURL =
-      "https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js";
-    if (window.ShopifyBuy) {
-      if (window.ShopifyBuy.UI) {
-        ShopifyBuyInit();
-      } else {
-        loadScript();
-      }
-    } else {
-      loadScript();
-    }
-    function loadScript() {
-      var script = document.createElement("script");
-      script.async = true;
-      script.src = scriptURL;
-      (
-        document.getElementsByTagName("head")[0] ||
-        document.getElementsByTagName("body")[0]
-      ).appendChild(script);
-      script.onload = ShopifyBuyInit;
-    }
-    function ShopifyBuyInit() {
-      var client = ShopifyBuy.buildClient({
-        domain: "sdmxr7-gg.myshopify.com",
-        storefrontAccessToken: "5b3bf7300adf65553d3b4ff962c33764",
-      });
-      ShopifyBuy.UI.onReady(client).then(function (ui: any) {
-        const componentToAdd = document.getElementById(
-          "collection-component-1795818063169"
-        );
-
-        if (componentToAdd) {
-          ui.createComponent("collection", {
-            id: "482457223525",
-            node: componentToAdd,
-            moneyFormat: "%24%7B%7Bamount%7D%7D",
-            options: {
-              product: {
-                styles: {
-                  product: {
-                    "@media (min-width: 601px)": {
-                      "max-width": "calc(25% - 20px)",
-                      "margin-left": "20px",
-                      "margin-bottom": "50px",
-                      width: "calc(25% - 20px)",
-                    },
-                    img: {
-                      height: "calc(100% - 15px)",
-                      position: "absolute",
-                      left: "0",
-                      right: "0",
-                      top: "0",
-                    },
-                    imgWrapper: {
-                      "padding-top": "calc(75% + 15px)",
-                      position: "relative",
-                      height: "0",
-                    },
-                  },
-                  title: {
-                    color: "#ffffff",
-                  },
-                  button: {
-                    "font-family": "Arial, sans-serif",
-                    "font-size": "13px",
-                    "padding-top": "14.5px",
-                    "padding-bottom": "14.5px",
-                    ":hover": {
-                      "background-color": "#b01b34",
-                    },
-                    "background-color": "#c41e3a",
-                    ":focus": {
-                      "background-color": "#b01b34",
-                    },
-                    "border-radius": "0px",
-                    "padding-left": "28px",
-                    "padding-right": "28px",
-                  },
-                  quantityInput: {
-                    "font-size": "13px",
-                    "padding-top": "14.5px",
-                    "padding-bottom": "14.5px",
-                  },
-                  price: {
-                    color: "#ffffff",
-                  },
-                  compareAt: {
-                    color: "#ffffff",
-                  },
-                  unitPrice: {
-                    color: "#ffffff",
-                  },
-                },
-                text: {
-                  button: "Add to cart",
-                },
-              },
-              productSet: {
-                styles: {
-                  products: {
-                    "@media (min-width: 601px)": {
-                      "margin-left": "-20px",
-                    },
-                  },
-                },
-              },
-              modalProduct: {
-                contents: {
-                  img: false,
-                  imgWithCarousel: true,
-                  button: false,
-                  buttonWithQuantity: true,
-                },
-                styles: {
-                  product: {
-                    "@media (min-width: 601px)": {
-                      "max-width": "100%",
-                      "margin-left": "0px",
-                      "margin-bottom": "0px",
-                    },
-                  },
-                  button: {
-                    "font-family": "Arial, sans-serif",
-                    "font-size": "13px",
-                    "padding-top": "14.5px",
-                    "padding-bottom": "14.5px",
-                    ":hover": {
-                      "background-color": "#b01b34",
-                    },
-                    "background-color": "#c41e3a",
-                    ":focus": {
-                      "background-color": "#b01b34",
-                    },
-                    "border-radius": "0px",
-                    "padding-left": "28px",
-                    "padding-right": "28px",
-                  },
-                  quantityInput: {
-                    "font-size": "13px",
-                    "padding-top": "14.5px",
-                    "padding-bottom": "14.5px",
-                  },
-                  title: {
-                    "font-family": "Helvetica Neue, sans-serif",
-                    "font-weight": "bold",
-                    "font-size": "26px",
-                    color: "#4c4c4c",
-                  },
-                  price: {
-                    "font-family": "Helvetica Neue, sans-serif",
-                    "font-weight": "normal",
-                    "font-size": "18px",
-                    color: "#4c4c4c",
-                  },
-                  compareAt: {
-                    "font-family": "Helvetica Neue, sans-serif",
-                    "font-weight": "normal",
-                    "font-size": "15.299999999999999px",
-                    color: "#4c4c4c",
-                  },
-                  unitPrice: {
-                    "font-family": "Helvetica Neue, sans-serif",
-                    "font-weight": "normal",
-                    "font-size": "15.299999999999999px",
-                    color: "#4c4c4c",
-                  },
-                },
-                text: {
-                  button: "Add to cart",
-                },
-              },
-              option: {},
-              cart: {
-                styles: {
-                  button: {
-                    "font-family": "Arial, sans-serif",
-                    "font-size": "13px",
-                    "padding-top": "14.5px",
-                    "padding-bottom": "14.5px",
-                    ":hover": {
-                      "background-color": "#b01b34",
-                    },
-                    "background-color": "#c41e3a",
-                    ":focus": {
-                      "background-color": "#b01b34",
-                    },
-                    "border-radius": "0px",
-                  },
-                },
-                text: {
-                  total: "Subtotal",
-                  button: "Checkout",
-                },
-              },
-              toggle: {
-                styles: {
-                  toggle: {
-                    "font-family": "Arial, sans-serif",
-                    "background-color": "#c41e3a",
-                    ":hover": {
-                      "background-color": "#b01b34",
-                    },
-                    ":focus": {
-                      "background-color": "#b01b34",
-                    },
-                  },
-                  count: {
-                    "font-size": "13px",
-                  },
-                },
-              },
-            },
-          });
+        for (let i = 0; i < allProductIds.length; i++) {
+          const product = await getPrintfulProduct(headers, allProductIds[i]);
+          shopProducts.push(product);
         }
-      });
-    }
 
-    const interval = setInterval(() => {
-      setHeroSlide(s => (s + 1) % heroSlides.length);
-    }, 6000);
-    return () => clearInterval(interval);
+        setShopProducts(shopProducts);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    getProductInfo();
   }, []);
 
   const handleAddToCart = (name: string) => {
@@ -1529,18 +1322,100 @@ export default function Home() {
           <div className="flex items-end justify-between mb-10">
             <div>
               <div className="section-label mb-2">Official Gear</div>
-              <h2 className="font-display text-5xl text-white">SHOP THE <span className="text-[#F5C842]">STORE</span></h2>
-              <p className="font-body text-[#c8cdd6] text-sm mt-2">Official NWCA Licensed Apparel</p>
+              <h2 className="font-display text-5xl text-white">
+                SHOP THE <span className="text-[#F5C842]">STORE</span>
+              </h2>
+              <p className="font-body text-[#c8cdd6] text-sm mt-2">
+                Official NWCA Licensed Apparel
+              </p>
             </div>
             <a
               href="/shop"
-              onClick={(e) => { e.preventDefault(); navigate("/shop"); }}
+              onClick={e => {
+                e.preventDefault();
+                navigate("/shop");
+              }}
               className="hidden md:flex items-center gap-2 font-condensed font-700 text-sm tracking-widest uppercase text-white hover:text-[#F5C842] transition-colors"
             >
               Enter Store <ChevronRight className="w-4 h-4" />
             </a>
           </div>
-          <div id="collection-component-1795818063169"></div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            {shopProducts.map(product => (
+              <div
+                key={product.id}
+                className="product-card bg-[#222b3d] group overflow-hidden"
+              >
+                <div className="relative aspect-square overflow-hidden bg-[#1a2030]">
+                  <img
+                    src={product.thumbnail_url}
+                    alt={product.name}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {product.badge && (
+                    <span
+                      className={`absolute top-3 left-3 font-condensed font-800 text-[10px] tracking-widest uppercase px-2 py-0.5 ${product.badge === "SALE" ? "bg-[#C41E3A] text-white" : product.badge === "NEW" ? "bg-[#B8860B] text-[#0A0E1A]" : "bg-white text-[#0A0E1A]"}`}
+                    >
+                      {product.badge}
+                    </span>
+                  )}
+                  <div className="absolute inset-0 bg-[#1c2333]/0 group-hover:bg-[#1c2333]/40 transition-all flex items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
+                    <button
+                      onClick={() => handleAddToCart(product.name)}
+                      className="btn-primary text-xs py-2 px-4 translate-y-4 group-hover:translate-y-0 transition-transform"
+                    >
+                      Add to Cart
+                    </button>
+                  </div>
+                </div>
+                <div className="p-4">
+                  <div className="font-condensed font-600 text-[10px] tracking-widest uppercase text-[#c8cdd6] mb-1">
+                    {product.brand}
+                  </div>
+                  <h3 className="font-condensed font-700 text-sm text-white mb-2 leading-snug">
+                    {product.name}
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono-data font-600 text-base text-white">
+                      ${product.retail_price}
+                    </span>
+                    {/* {product.originalPrice && (
+                      <span className="font-mono-data text-xs text-[#c8cdd6] line-through">
+                        ${product.originalPrice.toFixed(2)}
+                      </span> )*/} 
+                  </div>
+                  <div className="flex gap-1 mt-2">
+                    <div
+                        key={product.color}
+                        className="w-3 h-3 rounded-full border border-white/20"
+                        style={{ background: product.color }}
+                      />
+                    {/* {product.colors.map(c => (
+                      <div
+                        key={c}
+                        className="w-3 h-3 rounded-full border border-white/20"
+                        style={{ background: c }}
+                      />
+                    ))} */}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <a
+              href="/shop"
+              onClick={e => {
+                e.preventDefault();
+                navigate("/shop");
+              }}
+              className="btn-primary inline-flex items-center gap-2"
+            >
+              View All Products <ChevronRight className="w-4 h-4" />
+            </a>
+          </div>
         </div>
       </section>
 
