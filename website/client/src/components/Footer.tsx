@@ -39,6 +39,11 @@ const FOOTER_COLUMNS: FooterColumn[] = [
     title: "Resources",
     links: [
       { label: "Rankings",       href: "/rankings" },
+      { label: "Awards Archive", href: "/awards" },
+      { label: "College Logo Library", href: "/logos" },
+      { label: "Where to Wrestle", href: "/grow/where-to-wrestle" },
+      { label: "State Profiles", href: "/grow/state-map" },
+      { label: "National Duals", href: "/duals" },
       { label: "Career Center",  href: "https://www.nwcaonline.com/career-center/", external: true },
       { label: "Annual Reports", href: "https://nwcaonline.com/sports/2023/3/23/nwca-financial-reports.aspx", external: true },
       { label: "Health & Safety", href: "https://www.nwcaonline.com/health-safety/", external: true },

@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { createReadStream, existsSync, cpSync } from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin, type ViteDevServer, type PreviewServer } from "vite";
+import { nwcaPublicDataPlugin } from "./vite.nwca-data";
 
 const root = import.meta.dirname;
 const storageDirectory = path.resolve(root, "assets/manus-storage");
@@ -16,6 +17,7 @@ const mediaTypes: Record<string, string> = {
 // Media stays outside client/public and client/src. These original URL paths
 // are served locally without a Manus account, proxy, or private credential.
 function packagedStorage(): Plugin {
+  let copyOnBuild = false;
   function configure(server: ViteDevServer | PreviewServer) {
     server.middlewares.use("/manus-storage", (req, res, next) => {
       let relativePath: string;
@@ -34,10 +36,11 @@ function packagedStorage(): Plugin {
   }
   return {
     name: "nwca-packaged-assets",
+    configResolved(config) { copyOnBuild = config.command === "build" && config.mode !== "test"; },
     configureServer: configure,
     configurePreviewServer: configure,
     closeBundle() {
-      if (existsSync(storageDirectory)) {
+      if (copyOnBuild && existsSync(storageDirectory)) {
         cpSync(storageDirectory, path.join(outputDirectory, "manus-storage"), { recursive: true });
       }
     },
@@ -45,7 +48,7 @@ function packagedStorage(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), packagedStorage()],
+  plugins: [react(), tailwindcss(), packagedStorage(), nwcaPublicDataPlugin()],
   root: path.resolve(root, "client"),
   envDir: root,
   resolve: { alias: {
@@ -60,6 +63,10 @@ export default defineConfig({
       vendor: ["react", "react-dom"], router: ["wouter"], icons: ["lucide-react"],
     } } },
   },
-  server: { port: 3000, host: "127.0.0.1" },
+  server: {
+    port: 3000,
+    host: "127.0.0.1",
+    proxy: { "/api/printful": { target: process.env.PRINTFUL_DEV_PROXY_URL || "http://127.0.0.1:3001" } },
+  },
   preview: { port: 4173, host: "127.0.0.1" },
 });

@@ -12,6 +12,7 @@
 import { useState } from "react";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
+import { getDivisionRankings } from "@/lib/rankingsData";
 
 // ── Division data ──────────────────────────────────────────────────────────────
 interface NewsItem {
@@ -33,13 +34,6 @@ interface ResultItem {
   description?: string;
 }
 
-interface RankingEntry {
-  rank: number;
-  team: string;
-  record?: string;
-  points?: string;
-}
-
 interface ArchiveEntry {
   season: string;
   champion?: string;
@@ -56,7 +50,6 @@ interface DivisionData {
   color: string;
   news: NewsItem[];
   teams: TeamItem[];
-  rankings: RankingEntry[];
   results2425: ResultItem[];
   results2324: ResultItem[];
   archive: ArchiveEntry[];
@@ -79,18 +72,6 @@ const DIVISIONS: Record<string, DivisionData> = {
       { headline: "The Citadel Announces Tim McCall as Wrestling Head Coach", url: "/news/the-citadel-announces-tim-mccall-as-wrestling-head-coach", date: "May 26, 2026" },
       { headline: "Kevin Dresser Named ISU's Director of Men's Wrestling", url: "/news/kevin-dresser-named-isu-director-of-mens-wrestling", date: "Apr 16, 2026" },
       { headline: "NWCA Announces NCAA D1 Men's Team Scholar-Athlete Award Winners", url: "/news/nwca-announces-ncaa-d1-mens-team-scholar-athlete-award-winners", date: "Apr 6, 2026" },
-    ],
-    rankings: [
-      { rank: 1, team: "Penn State", record: "18-0", points: "152.0" },
-      { rank: 2, team: "Iowa", record: "16-1", points: "138.5" },
-      { rank: 3, team: "Ohio State", record: "15-2", points: "121.0" },
-      { rank: 4, team: "Cornell", record: "14-2", points: "108.5" },
-      { rank: 5, team: "Missouri", record: "14-3", points: "97.0" },
-      { rank: 6, team: "NC State", record: "13-3", points: "89.5" },
-      { rank: 7, team: "Oklahoma State", record: "13-4", points: "82.0" },
-      { rank: 8, team: "Michigan", record: "12-4", points: "74.5" },
-      { rank: 9, team: "Arizona State", record: "12-5", points: "67.0" },
-      { rank: 10, team: "Virginia Tech", record: "11-5", points: "61.5" },
     ],
     teams: [
       { name: "Penn State", conference: "Big Ten" },
@@ -138,13 +119,6 @@ const DIVISIONS: Record<string, DivisionData> = {
       { headline: "Cal Poly Humboldt Names Anthony Mancini Head Men's Wrestling Coach", url: "/news/cal-poly-humboldt-names-anthony-mancini-head-men-s-wrestling-coach", date: "May 8, 2026" },
       { headline: "Drury Wrestling Names Walker Head Coach", url: "/news/drury-wrestling-names-walker-head-coach", date: "Apr 13, 2026" },
     ],
-    rankings: [
-      { rank: 1, team: "Colorado Mesa", points: "98.0" },
-      { rank: 2, team: "Augustana (SD)", points: "87.5" },
-      { rank: 3, team: "Notre Dame (OH)", points: "76.0" },
-      { rank: 4, team: "Drury", points: "68.5" },
-      { rank: 5, team: "Findlay", points: "61.0" },
-    ],
     teams: [
       { name: "Colorado Mesa", conference: "RMAC" },
       { name: "Augustana (SD)", conference: "NSIC" },
@@ -176,13 +150,6 @@ const DIVISIONS: Record<string, DivisionData> = {
     legacyUrl: "https://nwcaonline.com/sports/ncaa-division-3-men",
     color: "#1a3a6e",
     news: [],
-    rankings: [
-      { rank: 1, team: "Messiah", points: "112.0" },
-      { rank: 2, team: "Wartburg", points: "98.5" },
-      { rank: 3, team: "Augsburg", points: "87.0" },
-      { rank: 4, team: "Stevens Tech", points: "74.5" },
-      { rank: 5, team: "Ithaca", points: "63.0" },
-    ],
     teams: [
       { name: "Messiah", conference: "MAC" },
       { name: "Wartburg", conference: "ARC" },
@@ -211,13 +178,6 @@ const DIVISIONS: Record<string, DivisionData> = {
     legacyUrl: "https://nwcaonline.com/sports/naia-men",
     color: "#1a3a6e",
     news: [],
-    rankings: [
-      { rank: 1, team: "Grand View", points: "145.0" },
-      { rank: 2, team: "Lindsey Wilson", points: "128.5" },
-      { rank: 3, team: "Life", points: "112.0" },
-      { rank: 4, team: "Embry-Riddle", points: "97.5" },
-      { rank: 5, team: "Indiana Tech", points: "83.0" },
-    ],
     teams: [
       { name: "Grand View", conference: "MCAC" },
       { name: "Lindsey Wilson", conference: "MSC" },
@@ -252,13 +212,6 @@ const DIVISIONS: Record<string, DivisionData> = {
       { headline: "WVU Potomac State College Announces Hiring of First Head Men's Wrestling Coach", url: "/news/wvu-potomac-state-college-announces-hiring-of-first-head-men-s-wrestling-coach-in-program-history", date: "Apr 7, 2026" },
       { headline: "NWCA Announces NJCAA Men's Team Scholar-Athlete Award Winners", url: "/news/nwca-announces-njcaa-mens-team-scholar-athlete-award-winners", date: "Mar 20, 2026" },
     ],
-    rankings: [
-      { rank: 1, team: "Iowa Central", points: "98.0" },
-      { rank: 2, team: "Ellsworth", points: "87.0" },
-      { rank: 3, team: "Northampton", points: "76.5" },
-      { rank: 4, team: "Northeastern Oklahoma A&M", points: "65.0" },
-      { rank: 5, team: "Cowley College", points: "54.5" },
-    ],
     teams: [
       { name: "Iowa Central", conference: "ICCAC" },
       { name: "Ellsworth", conference: "ICCAC" },
@@ -287,7 +240,6 @@ const DIVISIONS: Record<string, DivisionData> = {
     legacyUrl: "https://nwcaonline.com/sports/ncwa-men",
     color: "#1a3a6e",
     news: [],
-    rankings: [],
     teams: [
       { name: "View all NCWA teams", url: "https://ncwa.net/teams" },
     ],
@@ -308,7 +260,6 @@ const DIVISIONS: Record<string, DivisionData> = {
     legacyUrl: "https://nwcaonline.com/sports/cccaa-men",
     color: "#1a3a6e",
     news: [],
-    rankings: [],
     teams: [],
     results2425: [],
     results2324: [],
@@ -324,13 +275,6 @@ const DIVISIONS: Record<string, DivisionData> = {
     legacyUrl: "https://nwcaonline.com/sports/ncaa-women",
     color: "#8B1A3A",
     news: [],
-    rankings: [
-      { rank: 1, team: "McKendree", points: "132.0" },
-      { rank: 2, team: "Campbellsville", points: "118.5" },
-      { rank: 3, team: "King (TN)", points: "104.0" },
-      { rank: 4, team: "Iowa", points: "91.5" },
-      { rank: 5, team: "Presbyterian", points: "78.0" },
-    ],
     teams: [
       { name: "McKendree", conference: "GLVC" },
       { name: "Campbellsville", conference: "MSC" },
@@ -361,13 +305,6 @@ const DIVISIONS: Record<string, DivisionData> = {
     news: [
       { headline: "Montgomery & Randall Honored with 2026 Trailblazer Awards", url: "/news/2026-nwca-trailblazer-awards", date: "Jun 18, 2026" },
     ],
-    rankings: [
-      { rank: 1, team: "Grand View", points: "118.0" },
-      { rank: 2, team: "Lindsey Wilson", points: "104.5" },
-      { rank: 3, team: "Life", points: "91.0" },
-      { rank: 4, team: "Indiana Tech", points: "78.5" },
-      { rank: 5, team: "Wayland Baptist", points: "65.0" },
-    ],
     teams: [
       { name: "Grand View", conference: "MCAC" },
       { name: "Lindsey Wilson", conference: "MSC" },
@@ -394,13 +331,6 @@ const DIVISIONS: Record<string, DivisionData> = {
       { headline: "Northampton Names Former Lehigh University Standout as Wrestling Coach", url: "/news/northampton-names-former-lehigh-university-standout-as-wrestling-coach", date: "May 26, 2026" },
       { headline: "SUNY Niagara to Start Women's Wrestling Program in 2026–27", url: "/news/suny-niagara-to-start-womens-wrestling-program-2026-27", date: "Apr 10, 2026" },
       { headline: "NWCA Announces NJCAA Women's Team Scholar-Athlete Award Winners", url: "/news/nwca-announces-njcaa-womens-team-scholar-athlete-award-winners", date: "Mar 20, 2026" },
-    ],
-    rankings: [
-      { rank: 1, team: "Iowa Central", points: "88.0" },
-      { rank: 2, team: "Ellsworth", points: "76.5" },
-      { rank: 3, team: "Northampton", points: "65.0" },
-      { rank: 4, team: "Cowley College", points: "54.5" },
-      { rank: 5, team: "Cloud County", points: "44.0" },
     ],
     teams: [
       { name: "Iowa Central", conference: "ICCAC" },
@@ -430,7 +360,6 @@ const DIVISIONS: Record<string, DivisionData> = {
     legacyUrl: "https://nwcaonline.com/sports/ncwa-women",
     color: "#8B1A3A",
     news: [],
-    rankings: [],
     teams: [
       { name: "View all NCWA teams", url: "https://ncwa.net/teams" },
     ],
@@ -451,7 +380,6 @@ const DIVISIONS: Record<string, DivisionData> = {
     legacyUrl: "https://nwcaonline.com/sports/cccaa-women",
     color: "#8B1A3A",
     news: [],
-    rankings: [],
     teams: [
       { name: "View all CCCAA teams", url: "https://nwcaonline.com/sports/2023/3/28/CCCAA_Womens-Teams.aspx" },
     ],
@@ -485,6 +413,7 @@ interface DivisionPageProps {
 export default function DivisionPage({ slug }: DivisionPageProps) {
   const division = DIVISIONS[slug];
   const [activeTab, setActiveTab] = useState<TabId>("news");
+  const rankings = getDivisionRankings(slug);
 
   if (!division) {
     return (
@@ -628,31 +557,35 @@ export default function DivisionPage({ slug }: DivisionPageProps) {
                     Rankings — {division.shortName}
                   </h2>
                 </div>
-                {division.rankings.length > 0 ? (
+                {rankings && rankings.teams.length > 0 ? (
                   <div className="bg-white shadow-sm border border-gray-100 overflow-hidden">
+                    <p className="px-5 py-3 text-xs text-slate-600">
+                      Top {rankings.teams.length} · {rankings.season} · {rankings.rankingType} · Poll released {rankings.pollDate}. Public snapshot imported December 28, 2026.
+                    </p>
                     <div className="grid grid-cols-12 px-5 py-3 bg-[#0A1628] text-white">
                       <div className="col-span-1 font-condensed text-[10px] tracking-widest uppercase">#</div>
                       <div className="col-span-7 font-condensed text-[10px] tracking-widest uppercase">Team</div>
-                      <div className="col-span-2 font-condensed text-[10px] tracking-widest uppercase">Record</div>
+                      <div className="col-span-2 font-condensed text-[10px] tracking-widest uppercase">Prev.</div>
                       <div className="col-span-2 font-condensed text-[10px] tracking-widest uppercase text-right">Pts</div>
                     </div>
-                    {division.rankings.map((entry, i) => (
+                    {rankings.teams.map((entry, i) => (
                       <div
-                        key={i}
+                        key={`${entry.rank}-${entry.institution}`}
                         className={`grid grid-cols-12 px-5 py-3.5 border-b border-gray-100 last:border-0 items-center ${i % 2 === 0 ? "bg-white" : "bg-gray-50"}`}
                       >
                         <div className="col-span-1 font-condensed font-700 text-sm text-[#0A1628]">{entry.rank}</div>
-                        <div className="col-span-7 font-condensed font-700 text-sm text-[#0A1628]">{entry.team}</div>
-                        <div className="col-span-2 font-body text-xs text-[#6b7280]">{entry.record || "—"}</div>
+                        <div className="col-span-7 font-condensed font-700 text-sm text-[#0A1628]">{entry.institution}</div>
+                        <div className="col-span-2 font-body text-xs text-[#6b7280]">{entry.lastRank ?? "—"}</div>
                         <div className="col-span-2 font-mono text-xs text-[#0A1628] font-semibold text-right">{entry.points || "—"}</div>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <EmptyState
-                    message={`Rankings for ${division.title} are not yet available. Check the full division page for the latest.`}
+                    message={`No public team poll for ${division.title} was included in this imported snapshot.`}
                   />
                 )}
+                {rankings && <a href={rankings.href} className="mt-4 inline-block font-condensed font-700 text-sm text-[#0A1628] underline underline-offset-4">Explore this division’s full rankings archive</a>}
               </div>
             )}
 

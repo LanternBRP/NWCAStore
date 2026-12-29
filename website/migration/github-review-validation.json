@@ -1,0 +1,67 @@
+{
+  "validated_at": "2026-12-29",
+  "scope": "LanternBRP/NWCAStore developer review branch; no merge or public deployment",
+  "branch": "feature/native-nwca-tools",
+  "base_main_sha": "f1afb4b619cc3e36902b8c2c3462a031a638701f",
+  "managed_website_unchanged": true,
+  "data": {
+    "public_json_files": 990,
+    "production_json_byte_identical": true,
+    "prepared_public_images": 944,
+    "all_media_hash_verified": true,
+    "signature_images_in_handoff": false,
+    "legacy_program_pdf_in_handoff": false,
+    "private_database_exports_in_handoff": false,
+    "historical_december_28_media_baseline": 946
+  },
+  "build": {
+    "node": "22.23.4",
+    "pnpm": "10.4.1",
+    "frozen_lockfile_install": "passed",
+    "typescript": "passed",
+    "independent_production_build": "passed",
+    "clean_public_only_copy_build": "passed",
+    "clean_copy_requires_private_intake_or_provider_token": false
+  },
+  "automated_tests": {
+    "vitest_native_shared_and_proxy": {"passed": 117, "failed": 0},
+    "printful_real_loopback_mocked_transport_subset": {"passed": 80, "failed": 0},
+    "node_native_domains": {"passed": 32, "failed": 0},
+    "exporter_discovery": {"passed": 31, "failed": 0},
+    "program_exporter": {"passed": 5, "failed": 0},
+    "state_profile_exporter": {"passed": 7, "failed": 0},
+    "public_boundary": {"passed": 5, "failed": 0},
+    "source_and_staged_credential_boundary": {"passed": 4, "failed": 0},
+    "production_output_boundary": {"passed": 3, "failed": 0},
+    "duals_url_hardening_exporter_subset": {"passed": 14, "failed": 0}
+  },
+  "browser": {
+    "production_origin": "http://127.0.0.1:4176",
+    "source_aware_origin": "http://127.0.0.1:4177",
+    "full_app_routes_desktop_and_mobile": {"passed": 14, "failed": 0, "widths": [1440, 393]},
+    "horizontal_overflow_alerts_uncaught_errors_or_legacy_requests": false,
+    "inline_division_ranking_tabs": {"passed": 12, "failed": 0},
+    "homepage_ranking_selection_and_archive_deep_link": "passed",
+    "logo_desktop_mobile_filters_downloads_clipboard_and_error_states": "passed",
+    "rankings_desktop_mobile_filters_deep_links_csv_txt_loading_and_error_states": "passed",
+    "awards_suite": {"passed": 4, "failed": 0},
+    "duals_suite": {"passed": 6, "failed": 0},
+    "state_profile_checks": {"passed": 15, "failed": 0},
+    "program_map_checks": {"passed": 12, "failed": 0},
+    "program_legend_first_click_isolates_second_click_resets": "passed",
+    "printful_synthetic_public_catalog_and_cart_checks": {"passed": 4, "failed": 0},
+    "source_aware_test_note": "Ranking/program CSV helper assertions intentionally import source modules and require independent Vite dev mode; production route checks ran separately against the built Node host."
+  },
+  "security": {
+    "current_source_and_staged_git_blobs_scanned": true,
+    "embedded_printful_literals_removed_from_home_and_shop": true,
+    "browser_uses_same_origin_without_authorization": true,
+    "unconfigured_printful_returns_safe_503": true,
+    "live_provider_call_or_checkout_performed": false,
+    "previously_exposed_token_requires_rotation": true,
+    "git_history_rewritten": false,
+    "current_unapproved_bracket_payload_published": false,
+    "credential_url_projection_rejected": true
+  },
+  "remaining_backend_scope": "Staff/admin authentication, writes/imports, refreshes, audit/undo, mail, private media workflows and broader AMS/payment services remain separate implementation work."
+}

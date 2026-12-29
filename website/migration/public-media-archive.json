@@ -1,0 +1,11 @@
+{
+  "filename": "nwca-public-tool-assets-2026-12-29.zip",
+  "sha256": "b539c1ff9e6c9858a0fd0c7858689e80418c4367647e8747c6ceda9edc4990ab",
+  "bytes": 107817010,
+  "public_files": 944,
+  "contains_private_database_exports": false,
+  "contains_signature_images": false,
+  "contains_legacy_program_pdf": false,
+  "delivery": "Public-only handoff archive linked in the pull request; download and retain it for independent builds. No signed URL or credential is stored in source.",
+  "original_program_pdf_status": "Excluded, along with signature images. The native printable program uses the public event projection."
+}

@@ -3,6 +3,7 @@ import cors from "cors";
 import { createServer } from "http";
 import path from "path";
 import { fileURLToPath } from "url";
+import { createPrintfulRouter } from "./printful";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,6 +20,9 @@ async function startServer() {
   });
 
   const server = createServer(app);
+
+  // Read-only catalog access; provider authorization stays on the server.
+  app.use("/api/printful", createPrintfulRouter());
 
   // Serve static files from dist/public in production
   const staticPath =

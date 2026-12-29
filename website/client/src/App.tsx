@@ -15,12 +15,12 @@ const ScholasticCoaching = lazy(() => import("@/pages/coaching/ScholasticCoachin
 const CollegiateCoaching = lazy(() => import("@/pages/coaching/CollegiateCoaching"));
 const EarnCEU = lazy(() => import("@/pages/coaching/EarnCEU"));
 const CoachingResources = lazy(() => import("@/pages/coaching/CoachingResources"));
-const Rankings = lazy(() => import("@/pages/Rankings"));
+const Rankings = lazy(() => import("@/pages/tools/RankingsHub"));
 const WomensWrestling = lazy(() => import("@/pages/WomensWrestling"));
 // About page (unified — all sections on one page with anchors)
 const AboutNWCA = lazy(() => import("@/pages/about/AboutNWCA"));
 // Grow the Sport sub-pages
-const WhereToWrestle = lazy(() => import("@/pages/grow/WhereToWrestle"));
+const WhereToWrestle = lazy(() => import("@/pages/tools/ProgramsExplorer"));
 const CareerCenter = lazy(() => import("@/pages/grow/CareerCenter"));
 const StartAProgram = lazy(() => import("@/pages/grow/StartAProgram"));
 const ParticipationData = lazy(() => import("@/pages/grow/ParticipationData"));
@@ -31,9 +31,13 @@ const Donate = lazy(() => import("@/pages/Donate"));
 const SLAApply = lazy(() => import("@/pages/coaching/SLAApply"));
 const DivisionPage = lazy(() => import("@/pages/DivisionPage"));
 const Shop = lazy(() => import("@/pages/Shop"));
-const ScholasticStateMap = lazy(() => import("@/pages/ScholasticStateMap"));
+const ScholasticStateMap = lazy(() => import("@/pages/tools/StateProfiles"));
 const NewsArticle = lazy(() => import("@/pages/NewsArticle"));
 const Checkout = lazy(() => import("@/pages/Checkout"));
+const ToolsHub = lazy(() => import("@/pages/tools/ToolsHub"));
+const LogoLibrary = lazy(() => import("@/pages/tools/LogoLibrary"));
+const AwardsArchive = lazy(() => import("@/pages/tools/AwardsArchive"));
+const NationalDuals = lazy(() => import("@/pages/tools/NationalDuals"));
 
 // Simple full-page loading fallback
 function PageLoader() {
@@ -64,6 +68,18 @@ function Router() {
         <Route path={"/about"} component={AboutNWCA} />
         {/* Rankings page */}
         <Route path={"/rankings"} component={Rankings} />
+        <Route path={"/rankings/:division"} component={Rankings} />
+        {/* Native tools imported from the NWCA source migration */}
+        <Route path={"/tools"} component={ToolsHub} />
+        <Route path={"/logos"} component={LogoLibrary} />
+        <Route path={"/awards/search"} component={AwardsArchive} />
+        <Route path={"/awards/people/:slug"} component={AwardsArchive} />
+        <Route path={"/awards/schools/:slug"} component={AwardsArchive} />
+        <Route path={"/awards/:division/:award/:year"} component={AwardsArchive} />
+        <Route path={"/awards/:division/:award"} component={AwardsArchive} />
+        <Route path={"/awards/:division"} component={AwardsArchive} />
+        <Route path={"/awards"} component={AwardsArchive} />
+        <Route path={"/duals"} component={NationalDuals} />
         {/* Women's Wrestling page */}
         <Route path={"/womens-wrestling"} component={WomensWrestling} />
         {/* Scholastic State Profile Map */}

@@ -1,0 +1,43 @@
+{
+  "validated_on": "2026-12-28",
+  "stage": "native public snapshot review; unpublished; backend migration pending",
+  "typecheck": "passed",
+  "production_build": "passed",
+  "domain_suites": {
+    "vitest_tests_passed": 37,
+    "node_native_tests_passed": 32
+  },
+  "exporter_suites": {
+    "sql_and_duals_export_tests_passed": 22,
+    "program_export_tests_passed": 5,
+    "state_profile_export_tests_passed": 7
+  },
+  "public_boundary_tests_passed": 4,
+  "production_output_tests_passed": 3,
+  "full_app_routes": {
+    "development_desktop_and_mobile_passed": 14,
+    "portable_production_desktop_and_mobile_passed": 14,
+    "uncaught_page_errors": 0,
+    "horizontal_page_overflow": 0,
+    "legacy_six_origin_requests_or_links": 0
+  },
+  "shared_rankings_browser": {
+    "inline_divisions_verified": 12,
+    "homepage_snapshot_and_division_deep_link": "passed"
+  },
+  "portable_build": {
+    "status": "passed in an isolated working copy",
+    "hash_verified_public_media_files": 946,
+    "public_snapshots_byte_identical": true,
+    "png_webp_pdf_http_and_mime": "passed",
+    "canonical_managed_asset_map_unchanged": true
+  },
+  "app_specific_browser_interactions": "All six implementation agents reported passing persistent interaction tests; integrated parent route and shared rankings checks also passed.",
+  "limitations": [
+    "This verifies the public read-only snapshot, not complete staff/backend parity or production cutover.",
+    "No private Duals records, staff activity, CRM identifiers or current bracket payloads are published.",
+    "Missing original logos and chart files remain explicitly unavailable or externally referenced.",
+    "Real successful optional ZIP lookup/geolocation and physical printing were not exercised.",
+    "No public site publication, DNS change, original-app modification or push to the separate developer GitHub repository was performed."
+  ]
+}

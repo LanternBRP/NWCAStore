@@ -1,0 +1,192 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "title": "NWCA"
+    },
+    {
+      "path": "/press",
+      "title": "News & Stories"
+    },
+    {
+      "path": "/events",
+      "title": "Events"
+    },
+    {
+      "path": "/coaching/youth",
+      "title": "Youth Coaching"
+    },
+    {
+      "path": "/coaching/scholastic",
+      "title": "Scholastic Coaching"
+    },
+    {
+      "path": "/coaching/collegiate",
+      "title": "Collegiate Coaching"
+    },
+    {
+      "path": "/coaching/ceu",
+      "title": "Earn CEU"
+    },
+    {
+      "path": "/coaching/resources",
+      "title": "Coaching Resources"
+    },
+    {
+      "path": "/about",
+      "title": "About NWCA"
+    },
+    {
+      "path": "/rankings",
+      "title": "Rankings"
+    },
+    {
+      "path": "/rankings/:division",
+      "title": "NWCA Rankings"
+    },
+    {
+      "path": "/tools",
+      "title": "NWCA Tools"
+    },
+    {
+      "path": "/logos",
+      "title": "College Logo Library"
+    },
+    {
+      "path": "/awards/search",
+      "title": "NWCA Awards"
+    },
+    {
+      "path": "/awards/people/:slug",
+      "title": "NWCA Awards"
+    },
+    {
+      "path": "/awards/schools/:slug",
+      "title": "NWCA Awards"
+    },
+    {
+      "path": "/awards/:division/:award/:year",
+      "title": "NWCA Awards"
+    },
+    {
+      "path": "/awards/:division/:award",
+      "title": "NWCA Awards"
+    },
+    {
+      "path": "/awards/:division",
+      "title": "NWCA Awards"
+    },
+    {
+      "path": "/awards",
+      "title": "Awards Archive"
+    },
+    {
+      "path": "/duals",
+      "title": "National Duals"
+    },
+    {
+      "path": "/womens-wrestling",
+      "title": "Women's Wrestling"
+    },
+    {
+      "path": "/grow/state-map",
+      "title": "State Profiles"
+    },
+    {
+      "path": "/grow/where-to-wrestle",
+      "title": "Where to Wrestle"
+    },
+    {
+      "path": "/grow/career-center",
+      "title": "Career Center"
+    },
+    {
+      "path": "/grow/start-a-program",
+      "title": "Start a Program"
+    },
+    {
+      "path": "/grow/participation-data",
+      "title": "Participation Data"
+    },
+    {
+      "path": "/grow/mat-stats-show",
+      "title": "Mat Stats Show"
+    },
+    {
+      "path": "/grow/why-wrestle",
+      "title": "Why Wrestle"
+    },
+    {
+      "path": "/shop",
+      "title": "Shop"
+    },
+    {
+      "path": "/checkout",
+      "title": "Purchase & Registration"
+    },
+    {
+      "path": "/join",
+      "title": "Join NWCA"
+    },
+    {
+      "path": "/donate",
+      "title": "Donate"
+    },
+    {
+      "path": "/coaching/scholastic/apply",
+      "title": "SLA Application"
+    },
+    {
+      "path": "/divisions/ncaa-d1-men",
+      "title": "NCAA Division I Men"
+    },
+    {
+      "path": "/divisions/ncaa-d2-men",
+      "title": "NCAA Division II Men"
+    },
+    {
+      "path": "/divisions/ncaa-d3-men",
+      "title": "NCAA Division III Men"
+    },
+    {
+      "path": "/divisions/naia-men",
+      "title": "NAIA Men"
+    },
+    {
+      "path": "/divisions/njcaa-men",
+      "title": "NJCAA Men"
+    },
+    {
+      "path": "/divisions/ncwa-men",
+      "title": "NCWA Men"
+    },
+    {
+      "path": "/divisions/cccaa-men",
+      "title": "CCCAA Men"
+    },
+    {
+      "path": "/divisions/ncaa-women",
+      "title": "NCAA Women"
+    },
+    {
+      "path": "/divisions/naia-women",
+      "title": "NAIA Women"
+    },
+    {
+      "path": "/divisions/njcaa-women",
+      "title": "NJCAA Women"
+    },
+    {
+      "path": "/divisions/ncwa-women",
+      "title": "NCWA Women"
+    },
+    {
+      "path": "/divisions/cccaa-women",
+      "title": "CCCAA Women"
+    },
+    {
+      "path": "/news/:slug",
+      "title": "News Article"
+    }
+  ]
+}

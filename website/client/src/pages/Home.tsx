@@ -305,11 +305,11 @@ const EVENTS = [
   },
   {
     id: 4,
-    date: { month: "JAN", day: "15", year: "2027" },
+    date: { month: "JAN", day: "8", year: "2027" },
     title: "National Duals Championship",
-    location: "Las Vegas, NV",
+    location: "UNI-Dome · Cedar Falls, IA",
     type: "Competition",
-    url: "https://nwcaonline.com/sports/natduals",
+    url: "/duals",
     daysOut: 268,
   },
 ];
@@ -559,7 +559,7 @@ interface Product {
 async function getAllPrintfulStoreProductIds(headers: any) {
   let allProductIds = [];
 
-  const response = await axios.get(`https://api.printful.com/store/products`, {
+  const response = await axios.get(`/api/printful/store/products`, {
     headers,
   });
 
@@ -581,7 +581,7 @@ async function getAllPrintfulStoreProductIds(headers: any) {
 async function getPrintfulProduct(headers: any, productId: any) {
   try {
     const response = await axios.get(
-      `https://api.printful.com/store/products/${productId}`,
+      `/api/printful/store/products/${productId}`,
       { headers }
     );
 
@@ -601,7 +601,7 @@ async function getPrintfulProduct(headers: any, productId: any) {
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 export default function Home() {
-  const [activeRankTab, setActiveRankTab] = useState("NCAA D1 Men");
+  const [activeRankTab, setActiveRankTab] = useState("ncaa-d1-men");
   const [cartCount, setCartCount] = useState(0);
   const [pressIndex, setPressIndex] = useState(0);
   const [heroSlide, setHeroSlide] = useState(0);
@@ -614,7 +614,6 @@ export default function Home() {
     const getProductInfo = async () => {
       try {
         const headers = {
-          Authorization: `Bearer wK25Ha3NkKPwuVc3I5TJ3AFUbIzjZ2LeZzOjCo11`,
           "Content-Type": "application/json",
           "Access-Control-Request-Headers": "*",
           "Access-Control-Request-Method": "*",
@@ -1111,9 +1110,7 @@ export default function Home() {
         <div className="container">
           <div className="flex items-end justify-between mb-8">
             <div>
-              <div className="section-label mb-2" style={{ color: "#0A1628" }}>
-                Live Standings
-              </div>
+              <div className="section-label mb-2" style={{color:'#0A1628'}}>Imported Coaches Polls</div>
               <h2 className="font-display text-5xl text-[#0A1628]">RANKINGS</h2>
             </div>
             <button
@@ -1141,28 +1138,20 @@ export default function Home() {
             const rows = division?.teams.slice(0, 5) ?? [];
             return (
               <div className="bg-white border border-gray-200 overflow-hidden shadow-md">
+                <div className="px-4 py-3 text-xs text-slate-600 border-b border-gray-200">
+                  {division?.season} · {division?.rankingType} · Poll released {division?.pollDate}. Public snapshot imported December 28, 2026.
+                </div>
                 {rows.map((row, i) => (
-                  <button
-                    key={row.rank}
-                    onClick={() => navigate("/rankings")}
-                    className="w-full grid grid-cols-12 px-4 py-3.5 items-center hover:bg-gray-50 border-b border-gray-100 last:border-0 transition-colors text-left"
-                  >
+                  <button key={`${row.rank}-${row.institution}`} onClick={() => navigate(division?.href ?? "/rankings")}
+                    className="w-full grid grid-cols-12 px-4 py-3.5 items-center hover:bg-gray-50 border-b border-gray-100 last:border-0 transition-colors text-left">
                     <div className="col-span-1">
-                      <span
-                        className={`font-display text-lg ${i === 0 ? "text-[#B8860B]" : i === 1 ? "text-[#c8cdd6]" : i === 2 ? "text-[#b45309]" : "text-[#c8cdd6]"}`}
-                      >
+                      <span className={`font-display text-lg ${i === 0 ? "text-[#8A6508]" : "text-slate-600"}`}>
                         {row.rank}
                       </span>
                     </div>
-                    <div className="col-span-7 font-condensed font-700 text-sm text-[#0A1628]">
-                      {row.institution}
-                    </div>
-                    <div className="col-span-2 font-mono-data text-xs text-[#F5C842] text-right font-600">
-                      {row.points}
-                    </div>
-                    <div className="col-span-2 font-mono-data text-xs text-[#c8cdd6] text-right">
-                      {row.lastRank ?? "—"}
-                    </div>
+                    <div className="col-span-7 font-condensed font-700 text-sm text-[#0A1628]">{row.institution}</div>
+                    <div className="col-span-2 font-mono-data text-xs text-[#0A1628] text-right font-600">{row.points || "—"}</div>
+                    <div className="col-span-2 font-mono-data text-xs text-slate-600 text-right">{row.lastRank ?? "—"}</div>
                   </button>
                 ))}
               </div>

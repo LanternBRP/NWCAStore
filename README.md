@@ -1,5 +1,7 @@
 # NWCA developer handoff
 
+**December 29 tools review:** See [NWCA native tools — Andrew review](docs/NWCA-TOOLS-REVIEW.md) for the six integrated tools, independent build/media setup, and Printful credential remediation. The original November handoff below remains historical context.
+
 Prepared November 24, 2026 for the NWCA developer and LanternBRP™ team. This is a complete source delivery for manual import into `https://github.com/LanternBRP/NWCAStore.git`; it is not a Git push, a running AMS backend, or a live Shopify connector.
 
 ## What to open
