@@ -1,0 +1,37 @@
+@media print {
+  body:has(.wtw-explorer) { background: white !important; color: #0a1628 !important; }
+  body:has(.wtw-explorer) nav,
+  body:has(.wtw-explorer) footer,
+  body:has(.wtw-explorer) main + div,
+  body:has(.wtw-explorer) main ~ div,
+  .wtw-explorer .wtw-filters,
+  .wtw-explorer .wtw-actions,
+  .wtw-explorer .wtw-notice,
+  .wtw-explorer .wtw-sidebar,
+  .wtw-explorer .wtw-workspace section > div:first-child { display: none !important; }
+  body:has(.wtw-explorer) main > header { background: white !important; color: #0a1628 !important; padding: 0 !important; }
+  body:has(.wtw-explorer) main > header > div { padding-top: 12px !important; padding-bottom: 12px !important; }
+  body:has(.wtw-explorer) main > header a { display: none !important; }
+  body:has(.wtw-explorer) main > header h1 { font-size: 30px !important; }
+  body:has(.wtw-explorer) main > header p { color: #26344a !important; }
+  .wtw-explorer { color: #0a1628 !important; font-size: 10px; }
+  .wtw-explorer > div:first-child { display: flex !important; border: 1px solid #aaa; }
+  .wtw-explorer > div:first-child > div { flex: 1; background: white !important; padding: 8px !important; }
+  .wtw-explorer > div:first-child p { color: #0a1628 !important; }
+  .wtw-explorer .wtw-workspace { display: block !important; }
+  .wtw-explorer .wtw-workspace section { max-width: 620px; margin: 0 auto; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .wtw-explorer .wtw-workspace svg { max-height: 320px; }
+  .wtw-explorer .wtw-workspace p { display: none; }
+  .wtw-explorer .wtw-table-scroll { overflow: visible !important; }
+  .wtw-explorer .wtw-print-results table { min-width: 0 !important; width: 100%; table-layout: fixed; }
+  .wtw-explorer .wtw-print-results th,
+  .wtw-explorer .wtw-print-results td { padding: 5px; overflow-wrap: anywhere; color: #0a1628 !important; border: 1px solid #c5cbd2; }
+  .wtw-explorer .wtw-print-results thead { display: table-header-group; background: #e8ebef !important; }
+  .wtw-explorer .wtw-print-results tr { break-inside: avoid; }
+  .wtw-explorer .wtw-print-results p,
+  .wtw-explorer .wtw-print-results div,
+  .wtw-explorer .wtw-source-note { color: #26344a !important; }
+  .wtw-explorer .wtw-source-note h2 { color: #0a1628 !important; }
+  .wtw-explorer .wtw-print-results a { color: #0a1628 !important; text-decoration: none; }
+  .wtw-explorer .wtw-print-results .wtw-table-select { color: #0a1628 !important; }
+}

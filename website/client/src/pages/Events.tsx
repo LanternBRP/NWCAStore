@@ -167,17 +167,17 @@ const EVENTS: CalEvent[] = [
     id: "national-duals-2027",
     type: "Competition",
     typeColor: "#C41E3A",
-    startDate: new Date(2027, 0, 15), // Jan 15
-    endDate: new Date(2027, 0, 17),   // Jan 17
-    dateLabel: "Jan 15–17, 2027",
+    startDate: new Date(2027, 0, 8),
+    endDate: new Date(2027, 0, 9),
+    dateLabel: "Jan 8–9, 2027",
     title: "National Duals Championship 2027",
-    subtitle: "DI, DII, DIII, NAIA & NJCAA",
-    location: "Baltimore, MD",
-    venue: "Renaissance Baltimore Harborplace Hotel",
-    description: "The NWCA National Duals Championship is the only event that crowns dual meet national champions across all five collegiate divisions — NCAA DI, DII, DIII, NAIA, and NJCAA — under one roof.",
-    highlights: ["5 Divisions Compete", "National Championships", "All-Session Passes", "Live Streaming Available", "Convention Package Deals"],
-    url: "https://nwcaonline.com/sports/natduals",
-    registerUrl: "https://nwcaonline.com/sports/natduals",
+    subtitle: "NWCA/USMC Multi-Division National Dual Meet Championships",
+    location: "Cedar Falls, IA",
+    venue: "UNI-Dome",
+    description: "The 2027 NWCA/USMC Multi-Division National Dual Meet Championships bring seven collegiate divisions together at the UNI-Dome in Cedar Falls, Iowa, January 8–9.",
+    highlights: ["7 Collegiate Divisions", "National Championships", "UNI-Dome", "Event Schedule", "Team Profiles"],
+    url: "/duals",
+    registerUrl: "/duals",
     img: "https://d2xsxph8kpxj0f.cloudfront.net/310519663283983903/Hfy5MinW2PXVKLrBsPEmFG/nwca_men_wrestling-WjWzhv5r9eaGje2r3TTCeD.webp",
     featured: true,
     daysOut: 264,
@@ -191,7 +191,9 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 // Registration now begins in the NWCA purchase flow. The AMS determines final
 // eligibility, member rate, capacity, and registration details after sign-in.
-const eventCheckoutUrl = (eventId: string) => `/checkout?flow=event&event=${encodeURIComponent(eventId)}`;
+const eventCheckoutUrl = (eventId: string) => eventId === "national-duals-2027"
+  ? "/duals"
+  : `/checkout?flow=event&event=${encodeURIComponent(eventId)}`;
 
 // ─── ICS Download ─────────────────────────────────────────────────────────────
 function formatICSDate(date: Date): string {

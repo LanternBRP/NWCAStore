@@ -111,3 +111,19 @@ temp/
 # Manus version file (auto-generated, not part of source)
 client/public/__manus__/version.json
 .project-config.json
+
+# Raw migration intake contains private applicants, staff activity and unpublished data.
+nwca-migration-package/
+nwca-migration-review/
+local-only/
+private-migration/
+data/duals/
+data/awards/data.sql
+data/rankings/data.sql
+data/logos/data.sql
+**/__pycache__/
+*.pyc
+assets/nwca-migration/
+
+# Verified public-only media prepared from the PR archive; kept out of Git.
+assets/manus-storage/public/

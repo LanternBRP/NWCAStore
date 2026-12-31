@@ -28,7 +28,7 @@ const MEMBERSHIP_PLANS: MembershipPlan[] = [
 
 const EVENTS = [
   { id: "convention-2026", passId: "full-registration", title: "NWCA Annual Convention 2026", detail: "July 31–August 2 · Baltimore, MD" },
-  { id: "national-duals-2027", passId: "all-session", title: "National Duals Championship 2027", detail: "January 15–17 · Baltimore, MD" },
+  { id: "national-duals-2027", passId: "all-session", title: "National Duals Championship 2027", detail: "January 8–9 · UNI-Dome · Cedar Falls, IA" },
 ];
 
 const DONATION_FREQUENCIES: [DonationFrequency, string][] = [
@@ -181,7 +181,7 @@ export default function Checkout() {
 
         {status === "success" && (
           <div className="bg-[#e9f8ec] border-y border-[#25813d]/20">
-            <div className="container flex items-center gap-3 py-4 text-[#175c2a] font-body text-sm"><CheckCircle2 className="w-5 h-5" /> Payment received. The AMS will confirm account access, enrollment, or membership activation.</div>
+            <div className="container flex items-center gap-3 py-4 text-[#175c2a] font-body text-sm"><CheckCircle2 className="w-5 h-5" /> You have returned from checkout. Payment and account access require server verification; this page does not confirm payment or activate benefits.</div>
           </div>
         )}
         {status === "cancelled" && (

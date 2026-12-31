@@ -1,0 +1,38 @@
+{
+  "export_date": "2026-12-28",
+  "source_archive_sha256": "5643033bc767704aa6aec83cd223190e391d48388721cbb702e9f7adc62a84a2",
+  "public_stage": "read-only source-data import; staff/backend migration pending",
+  "source_apps": [
+    "logos",
+    "rankings",
+    "awards",
+    "duals",
+    "where-to-wrestle",
+    "state-profiles"
+  ],
+  "verified_database_counts": {
+    "awards": {
+      "divisions": 16,
+      "awards": 90,
+      "people": 29852,
+      "schools": 6343,
+      "winners": 46497
+    },
+    "rankings": {
+      "ranking_releases": 815,
+      "ranking_rows": 68669,
+      "ranking_seasons": 35
+    },
+    "logos": {
+      "schools": 719,
+      "programs": 725
+    }
+  },
+  "private_exports_excluded": [
+    "awards changes/staff activity",
+    "all duals applicant, attendee, activity, invite, reviewer, login, session, edit-link and signature records",
+    "unreleased brackets"
+  ],
+  "public_asset_count": 946,
+  "private_repository_required_for_full_handoff": true
+}

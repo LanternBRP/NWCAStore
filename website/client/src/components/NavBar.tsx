@@ -41,6 +41,9 @@ const PRIMARY_NAV: NavItem[] = [
       { label: "Past Presidents", url: "/about#past-presidents" },
       { label: "NWCA Board of Directors", url: "/about#board" },
       { label: "Fundraising Disclosure", url: "/about#fundraising" },
+      { label: "Awards Archive", url: "/awards" },
+      { label: "College Logo Library", url: "/logos" },
+      { label: "All NWCA Tools", url: "/tools" },
     ],
   },
   {
@@ -58,21 +61,21 @@ const PRIMARY_NAV: NavItem[] = [
     items: [
       { label: "NWCA Convention", url: "/events#convention-2026" },
       { label: "All-Star Classic", url: "/events#asc-2026" },
-      { label: "National Duals", url: "/events#national-duals-2027" },
+      { label: "National Duals", url: "/duals" },
     ],
   },
   {
     label: "Rankings",
     url: "/rankings",
     items: [
-      { label: "NCAA D1 Men", url: "/rankings" },
-      { label: "NCAA D2 Men", url: "/rankings" },
-      { label: "NCAA D3 Men", url: "/rankings" },
-      { label: "NCAA Women", url: "/rankings" },
-      { label: "NAIA Men", url: "/rankings" },
-      { label: "NAIA Women", url: "/rankings" },
-      { label: "NJCAA Men", url: "/rankings" },
-      { label: "NJCAA Women", url: "/rankings" },
+      { label: "NCAA D1 Men", url: "/rankings?division=ncaa-d1-men" },
+      { label: "NCAA D2 Men", url: "/rankings?division=ncaa-d2-men" },
+      { label: "NCAA D3 Men", url: "/rankings?division=ncaa-d3-men" },
+      { label: "NCAA Women", url: "/rankings?division=ncaa-women" },
+      { label: "NAIA Men", url: "/rankings?division=naia-men" },
+      { label: "NAIA Women", url: "/rankings?division=naia-women" },
+      { label: "NJCAA Men", url: "/rankings?division=njcaa-men" },
+      { label: "NJCAA Women", url: "/rankings?division=njcaa-women" },
     ],
   },
   {
@@ -109,7 +112,8 @@ const PRIMARY_NAV: NavItem[] = [
     items: [
       { label: "Find a Collegiate Program", url: "/grow/where-to-wrestle" },
       { label: "Start a Program", url: "/grow/start-a-program" },
-      { label: "Grow the Sport", url: "/grow/state-map" },
+      { label: "State Profiles", url: "/grow/state-map" },
+      { label: "All NWCA Tools", url: "/tools" },
     ],
   },
 ];
@@ -411,7 +415,7 @@ export default function NavBar({ solid = false }: NavBarProps) {
                               key={sub.label}
                               onClick={() => {
                                 if (sub.url) {
-                                  window.open(sub.url, "_blank", "noreferrer");
+                                  handleNavClick(sub.url);
                                   setMobileMenuOpen(false);
                                 } else {
                                   handleComingSoon();

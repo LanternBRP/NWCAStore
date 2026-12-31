@@ -1,0 +1,61 @@
+.state-profiles-tool .sp-table th,
+.state-profiles-tool .sp-table td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  vertical-align: top;
+}
+.state-profiles-tool .sp-table thead {
+  background: #17214b;
+  color: #fff;
+}
+.state-profiles-tool .sp-table tbody tr:nth-child(even) {
+  background: rgb(255 255 255 / 0.035);
+}
+.state-profiles-tool .sp-map-state:focus-visible {
+  stroke: #f5c842;
+  stroke-width: 4px;
+  filter: brightness(1.25);
+}
+.state-profiles-tool .sp-print-url,
+.state-profiles-print {
+  display: none;
+}
+@media print {
+  /* The print portal is a direct body child; only this tool activates these rules. */
+  body:has(> .state-profiles-print) > :not(.state-profiles-print) {
+    display: none !important;
+  }
+  body:has(> .state-profiles-print) {
+    background: white !important;
+    color: #0a1628 !important;
+  }
+  .state-profiles-print {
+    display: block !important;
+    background: white !important;
+    color: #0a1628 !important;
+    font: 10pt/1.4 Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  .state-profiles-print * {
+    color: #0a1628 !important;
+    background: transparent !important;
+    border-color: #b9c0ca !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  .state-profiles-print h1 { font-size: 22pt; margin-bottom: 8pt; }
+  .state-profiles-print h2,
+  .state-profiles-print h3 { font-size: 14pt; margin-top: 16pt; break-after: avoid; }
+  .state-profiles-print section { padding: 12pt 0; border: 0; }
+  .state-profiles-print p { margin: 4pt 0; }
+  .state-profiles-print .sp-print-url { display: inline; font-size: 8pt; overflow-wrap: anywhere; }
+  .state-profiles-print .overflow-x-auto { overflow: visible; }
+  .state-profiles-print table { width: 100%; min-width: 0 !important; border-collapse: collapse; font-size: 8pt; table-layout: auto; }
+  .state-profiles-print th,
+  .state-profiles-print td { padding: 5pt; border-bottom: 1px solid #b9c0ca; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .state-profiles-print tr { break-inside: avoid; }
+  .state-profiles-print a { text-decoration: underline; overflow-wrap: anywhere; }
+  .state-profiles-print button { border: 0; padding: 0; text-align: left; font: inherit; }
+  .state-profiles-print thead { display: table-header-group; }
+}

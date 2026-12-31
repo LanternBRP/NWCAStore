@@ -43,6 +43,10 @@ import { truncate } from "fs";
 interface Product {
   id: number;
   name: string;
+  retail_price: string;
+  thumbnail_url: string;
+  color: string;
+  size: string;
   brand: string;
   category: string;
   price: number;
@@ -482,7 +486,7 @@ function ProductCard({
 async function getAllPrintfulStoreProductIds(headers: any) {
   let allProductIds = [];
 
-  const response = await axios.get(`https://api.printful.com/store/products`, {
+  const response = await axios.get(`/api/printful/store/products`, {
     headers,
   });
 
@@ -504,7 +508,7 @@ async function getAllPrintfulStoreProductIds(headers: any) {
 async function getPrintfulProduct(headers: any, productId: any) {
   try {
     const response = await axios.get(
-      `https://api.printful.com/store/products/${productId}`,
+      `/api/printful/store/products/${productId}`,
       { headers }
     );
 
@@ -524,7 +528,6 @@ async function getPrintfulProduct(headers: any, productId: any) {
 
 async function getAllProducts(storeId: string, category: string) {
   const headers = {
-    Authorization: `Bearer wK25Ha3NkKPwuVc3I5TJ3AFUbIzjZ2LeZzOjCo11`,
     "Content-Type": "application/json",
     "Access-Control-Request-Headers": "*",
     "Access-Control-Request-Method": "*",
@@ -555,6 +558,7 @@ export default function Shop() {
   const [showFilters, setShowFilters] = useState(false);
   const [allProducts, setAllProducts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState("");
 
   const cartCount = cart.reduce((s, i) => s + i.quantity, 0);
 
@@ -592,7 +596,10 @@ export default function Shop() {
           ...bagsProducts,
         ]);
       } catch (err) {
+        setCatalogError("The product catalog is unavailable. The secure Printful server connection must be configured or restored before products can load.");
         console.error(err);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -793,7 +800,7 @@ export default function Shop() {
         )}
 
         {/* If no products exists */}
-        {!isLoading && filtered.length === 0 && (
+        {!isLoading && !catalogError && filtered.length === 0 && (
           <div className="mt-16 bg-[#111827] border border-white/10 p-8 md:p-12 text-center">
             <h2 className="font-display text-3xl md:text-4xl text-white mb-4">
               Search returned no results
@@ -803,6 +810,7 @@ export default function Shop() {
             </p>
           </div>
         )}
+        {catalogError && <div role="status" className="mt-16 border border-white/10 bg-[#111827] p-8 text-center text-white/75">{catalogError}</div>}
       </div>
 
       {/* Product Detail Modal */}
